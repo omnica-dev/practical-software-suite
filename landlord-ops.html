@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lehigh Valley Rentals — Landlord Ops Demo (PA)</title>
+<meta name="description" content="Demo tenant maintenance requests, work-order board and lease/inspection expiry tracker for a fictional small Pennsylvania landlord.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#16233a;background:#eef2f7;line-height:1.55}
+a{color:#1d4ed8}:focus-visible{outline:3px solid #f97316;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:99}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:#0f2040;color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px rgba(0,0,0,.22)}
+.nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{display:flex;gap:11px;align-items:center;font-weight:800}.logo small{display:block;font-weight:500;color:#bfdbfe;font-size:.78rem}
+.mark{width:42px;height:42px;border-radius:10px;background:#f97316;display:grid;place-items:center;font-size:21px}
+nav a{color:#fff;text-decoration:none;margin-left:16px;font-weight:600;font-size:.94rem}nav a:hover{text-decoration:underline}
+.demo{background:#ffedd5;border-bottom:2px solid #f97316;padding:10px 0;font-size:.92rem}
+.hero{background:linear-gradient(135deg,#0f2040,#1e3a5f 60%,#1d4ed8);color:#fff;padding:48px 0 42px}
+.hero h1{font-size:clamp(2rem,5vw,3.35rem);line-height:1.05;margin:.2em 0;max-width:790px}.hero p{max-width:730px;color:#dbeafe;font-size:1.08rem}
+.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-weight:800;font-size:.76rem;color:#fdba74}
+.btn{display:inline-block;border:0;border-radius:999px;padding:11px 19px;background:#f97316;color:#fff;font-weight:800;cursor:pointer;text-decoration:none;font-size:.96rem}
+.btn.blue{background:#1d4ed8}.btn.ghost{background:#e0ebff;color:#0f2040;border:1px solid #bcd2f5}.btn.small{padding:7px 12px;font-size:.86rem}.btn.danger{background:#fee2e2;color:#7f1d1d}
+section{padding:34px 0}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.1em 0 .35em;color:#0f2040}h3{margin:.2em 0 .5em;color:#0f2040}
+.muted{color:#52637c}.small{font-size:.88rem}.kicker{color:#c2410c;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem}
+.card{background:#fff;border:1px solid #d7e1ef;border-radius:18px;padding:19px;box-shadow:0 6px 24px rgba(15,32,64,.07)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}@media(max-width:860px){.grid2{grid-template-columns:1fr}nav a{margin-left:0;margin-right:13px}}
+label{font-weight:700;display:block;margin:13px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #9db3d1;border-radius:10px;font:inherit;background:#fff;color:#16233a}
+textarea{min-height:92px}.err{color:#991b1b;font-size:.88rem;margin-top:4px;display:none}.invalid{border-color:#b91c1c!important}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.b-bad{background:#fee2e2;color:#7f1d1d}.b-warn{background:#fef3c7;color:#713f12}.b-ok{background:#dcfce7;color:#14532d}.b-info{background:#dbeafe;color:#1e3a5f}.b-gray{background:#e5e7eb;color:#374151}.b-orange{background:#ffedd5;color:#7c2d12}
+.board{display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+@media(max-width:960px){.board{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));overflow:visible}}
+.col{background:#dde7f3;border-radius:16px;padding:12px;min-height:190px}.col h3{font-size:.96rem;display:flex;justify-content:space-between;gap:8px}
+.wo{background:#fff;border:1px solid #d7e1ef;border-radius:13px;padding:12px;margin:10px 0}.wo b{display:block}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:11px 10px;border-bottom:1px solid #e2eaf5;text-align:left;vertical-align:top}th{background:#0f2040;color:#fff}
+.tablewrap{overflow-x:auto;border-radius:16px;border:1px solid #d7e1ef}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-top:-26px;position:relative}.stat b{font-size:1.8rem;display:block;color:#1d4ed8}
+.toast{background:#0f2040;color:#fff;border-radius:14px;padding:15px 17px;margin:16px 0;display:none}.toast.show{display:block}
+details{background:#fff;border:1px solid #d7e1ef;border-radius:14px;padding:14px 16px;margin:10px 0}summary{font-weight:800;cursor:pointer}
+footer{background:#0f2040;color:#bfdbfe;padding:34px 0;margin-top:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}ul.tight{margin:.4em 0;padding-left:1.2em}
+.photo{border:2px dashed #9db3d1;border-radius:14px;padding:16px;text-align:center;background:#f6f9fd}
+.photo img{max-width:100%;max-height:240px;border-radius:10px;display:none;margin:10px auto}
+.radioRow{display:flex;flex-wrap:wrap;gap:9px}.radioRow label{margin:0;font-weight:600;background:#f6f9fd;border:1px solid #d7e1ef;border-radius:999px;padding:8px 13px;cursor:pointer}
+.radioRow input{width:auto;margin-right:6px}
+</style>
+
+<style id="mvp-polish-css">
+:focus-visible{outline:3px solid #b45309;outline-offset:2px;border-radius:4px}
+.mvp-skip{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:9999}
+.mvp-skip:focus{left:0}
+.mvp-bar{background:#111827;color:#f9fafb;padding:.55rem 1rem;font:500 .85rem/1.45 system-ui,sans-serif;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.mvp-bar button{background:#f59e0b;color:#111827;border:0;border-radius:6px;padding:.35rem .7rem;font-weight:700;cursor:pointer;min-height:36px}
+.mvp-bar button:focus-visible{outline:3px solid #fff}
+.mvp-saved{max-width:900px;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif}
+.mvp-saved[hidden]{display:none}
+@media (max-width:640px){input,select,textarea{font-size:16px!important}button{min-height:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><a class="mvp-skip" href="#main">Skip to main content</a><div class="mvp-bar" role="note"><span><strong>MVP demo</strong> — fictional business &amp; data. Entries save only in this browser (localStorage); nothing is sent. Do not enter real personal, health, or financial data.</span><span id="mvp-count" aria-live="polite"></span><button type="button" id="mvp-view" aria-expanded="false">View saved</button><button type="button" id="mvp-clear">Clear saved data</button></div><section class="mvp-saved" id="mvp-saved" hidden aria-label="Saved submissions"><h2>Saved in this browser</h2><div id="mvp-saved-list"></div></section>
+<a class="skip" href="#main">Skip to main content</a>
+<!-- Component: Nav -->
+<header><div class="wrap nav">
+<div class="logo"><span class="mark" aria-hidden="true">▦</span><span>Lehigh Valley Rentals<small>Fictional sample landlord · 24 units, PA</small></span></div>
+<nav aria-label="Primary"><a href="#request">Maintenance request</a><a href="#board">Work orders</a><a href="#expiry">Lease &amp; inspections</a><a href="#faq">FAQ</a></nav>
+</div></header>
+<div class="demo"><div class="wrap"><strong>Demo mode:</strong> Fictional properties, tenants, and dates. Nothing you enter or upload is sent or stored on a server; a chosen photo is previewed locally in your browser only. No payment is processed.</div></div>
+
+<!-- Component: Hero -->
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Small landlord operations · 5–50 units</p>
+<h1>Maintenance requests, work orders, and expiries — finally in one place.</h1>
+<p>Tenants report issues with urgency and a photo. You triage on a board, move jobs to done, and see every lease and PA rental inspection expiry before it becomes a fine or a vacancy surprise.</p>
+<p class="row"><a class="btn" href="#request">Report an issue</a><a class="btn ghost" href="#board">Open work-order board</a></p>
+</div></div>
+
+<main id="main" class="wrap">
+<!-- Component: StatsBar -->
+<div class="stats">
+<div class="card stat"><b>24</b>Sample units</div>
+<div class="card stat"><b id="statOpen">—</b>Open work orders</div>
+<div class="card stat"><b id="statUrgent">—</b>Urgent / emergency</div>
+<div class="card stat"><b id="statExpiry">—</b>Expiries ≤60 days</div>
+</div>
+
+<!-- Component: HowItWorks -->
+<section aria-labelledby="how-h"><p class="kicker">How it works</p><h2 id="how-h">Built for the landlord who is also the office</h2>
+<div class="grid">
+<article class="card"><h3>Tenant submits in 60 seconds</h3><p class="muted">Unit, category, urgency, description, permission to enter, and a photo — structured, not a rambling text thread.</p></article>
+<article class="card"><h3>You triage on one board</h3><p class="muted">New → Triaged → In progress → Done. Move any card with buttons (keyboard-friendly, no drag required).</p></article>
+<article class="card"><h3>Nothing expires quietly</h3><p class="muted">Lease ends, rental license/inspection dates, and lead-cert windows flagged 60 days out with clear next actions.</p></article>
+</div></section>
+
+<!-- Component: MaintenanceRequestForm -->
+<section id="request" aria-labelledby="req-h">
+<div class="grid2">
+<div class="card">
+<p class="kicker">Tenant portal (sample)</p><h2 id="req-h">Request maintenance</h2>
+<p class="small muted"><strong>Emergency?</strong> If there is fire, gas smell, or flooding, call 911 / your utility first, then submit this form. (Sample guidance.)</p>
+<form id="reqForm" novalidate>
+<label for="tenant">Your name *</label><input id="tenant" autocomplete="name" aria-describedby="e-tenant"><p class="err" id="e-tenant"></p>
+<label for="unit">Unit *</label>
+<select id="unit" aria-describedby="e-unit"><option value="">Choose your unit…</option></select><p class="err" id="e-unit"></p>
+<label for="category">Category *</label>
+<select id="category"><option>Plumbing</option><option>Heating / cooling</option><option>Electrical</option><option>Appliance</option><option>Door / lock / window</option><option>Pest</option><option>General / other</option></select>
+<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-top:13px">Urgency *</legend>
+<div class="radioRow" role="radiogroup" aria-label="Urgency">
+<label><input type="radio" name="urgency" value="Low">Low — cosmetic</label>
+<label><input type="radio" name="urgency" value="Normal" checked>Normal</label>
+<label><input type="radio" name="urgency" value="Urgent">Urgent — today</label>
+<label><input type="radio" name="urgency" value="Emergency">Emergency</label>
+</div></fieldset>
+<label for="desc">Describe the problem *</label>
+<textarea id="desc" placeholder="What happened, where exactly, when did it start, is water/power affected?" aria-describedby="e-desc"></textarea><p class="err" id="e-desc"></p>
+<label for="access">Permission to enter</label>
+<select id="access"><option>Yes — enter if I am not home (with notice)</option><option>Only when I am home — please schedule</option><option>Call me first to arrange</option></select>
+<label for="photo">Photo of the issue (optional, preview only)</label>
+<div class="photo">
+<input id="photo" type="file" accept="image/*" aria-describedby="photoHelp">
+<p class="small muted" id="photoHelp">Choose an image to preview it here. In this demo it never leaves your device.</p>
+<img id="photoPreview" alt="Preview of the maintenance photo you selected">
+<p class="small" id="photoName" aria-live="polite"></p>
+</div>
+<p><button class="btn" type="submit">Submit request (demo)</button></p>
+</form>
+<div id="reqResult" aria-live="polite"></div>
+</div>
+<aside class="card">
+<h3>What the landlord would receive</h3>
+<ul class="tight muted">
+<li>Instant notification with urgency flag</li>
+<li>Unit, category, description, entry permission, photo</li>
+<li>A new card in the “New” column below</li>
+<li>Tenant gets a reference code + status updates</li>
+</ul>
+<h3>Sample response targets (fictional)</h3>
+<p class="muted"><span class="badge b-bad">Emergency</span> same day &nbsp; <span class="badge b-orange">Urgent</span> 24 hrs<br>
+<span class="badge b-info">Normal</span> 2–3 business days &nbsp; <span class="badge b-gray">Low</span> next scheduled visit</p>
+<h3>Sample properties</h3>
+<p class="muted">Maple St Duplex (Allentown) · 5th St Rowhomes (Bethlehem) · College Hill 6-plex (Easton) · Fairview Ave 8-plex (Allentown). All fictional.</p>
+</aside>
+</div>
+</section>
+
+<!-- Component: WorkOrderBoard -->
+<section id="board" aria-labelledby="board-h">
+<p class="kicker">Work-order board</p><h2 id="board-h">Triage: what needs attention today?</h2>
+<p class="muted">Move cards between columns with the buttons. Filter by urgency. Submitting the form above adds a card here instantly.</p>
+<label for="filter">Filter by urgency</label>
+<select id="filter" style="max-width:320px"><option value="">All urgencies</option><option>Emergency</option><option>Urgent</option><option>Normal</option><option>Low</option></select>
+<div class="toast" id="boardToast" role="status" aria-live="polite"></div>
+<div class="board" id="woBoard" style="margin-top:16px"></div>
+</section>
+
+<!-- Component: ExpiryTracker -->
+<section id="expiry" aria-labelledby="exp-h">
+<p class="kicker">Lease &amp; inspection tracker</p><h2 id="exp-h">Lease ends and PA rental inspections</h2>
+<p class="muted">Badges computed from dates relative to today: <span class="badge b-bad">Overdue / expired</span> <span class="badge b-warn">Due ≤60 days</span> <span class="badge b-ok">OK</span>. Use “Mark inspection scheduled” or “Start renewal” — the row updates and the action is logged.</p>
+<p class="small muted">Demo note: PA rental licensing/inspection rules vary by municipality (Allentown, Bethlehem, Easton, etc.). Confirm your city’s cycle, fees, and lead-paint requirements — this tracker is a reminder tool, not legal advice.</p>
+<label for="expFilter">Show</label>
+<select id="expFilter" style="max-width:340px"><option value="">All units</option><option value="alert">Only alerts (≤60 days / overdue)</option><option value="ok">Only OK</option></select>
+<div class="toast" id="expToast" role="status" aria-live="polite"></div>
+<div class="tablewrap" style="margin-top:14px">
+<table aria-label="Lease and inspection expiry tracker">
+<thead><tr><th>Unit</th><th>Tenant (sample)</th><th>Lease ends</th><th>Rental inspection due</th><th>Next action</th></tr></thead>
+<tbody id="expTable"></tbody>
+</table></div>
+<h3 style="margin-top:22px">Action log</h3>
+<div class="card" id="actionLog"><p class="muted">No actions taken yet in this demo session.</p></div>
+</section>
+
+<!-- Component: VendorPanel -->
+<section aria-labelledby="vendor-h"><p class="kicker">Vendors (sample)</p><h2 id="vendor-h">Who you call for what</h2>
+<div class="grid">
+<article class="card"><h3>Plumbing — sample vendor</h3><p class="muted">Leaks, water heaters, drain clearing. Sample SLA: urgent same-day in Allentown/Bethlehem.</p><span class="badge b-info">Licensed &amp; insured (sample)</span></article>
+<article class="card"><h3>HVAC — sample vendor</h3><p class="muted">No-heat calls prioritized in winter. Annual furnace checks scheduled from the expiry tracker.</p><span class="badge b-info">24/7 emergency (sample)</span></article>
+<article class="card"><h3>Electric — sample vendor</h3><p class="muted">Panel, outlet, and lighting issues. Photo from tenant request helps quote before dispatch.</p><span class="badge b-info">Licensed &amp; insured (sample)</span></article>
+<article class="card"><h3>Handyman / turns</h3><p class="muted">Unit turns, paint, locks, and Low-urgency punch lists batched into one visit to save trip fees.</p><span class="badge b-gray">Batched weekly (sample)</span></article>
+</div></section>
+
+
+<!-- Component: UnitDirectory -->
+<section aria-labelledby="dir-h"><p class="kicker">Unit directory (sample)</p><h2 id="dir-h">The portfolio at a glance</h2>
+<p class="muted">Fictional units and tenants. In production each row links to lease documents, payment history, and open work orders for that unit.</p>
+<div class="tablewrap"><table aria-label="Sample unit directory"><thead><tr><th>Unit</th><th>Town</th><th>Layout</th><th>Tenant</th><th>Status</th></tr></thead><tbody><tr><td><strong>Maple St Duplex — A</strong></td><td>Allentown</td><td>2 bed</td><td>Jordan Ellis</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>Maple St Duplex — B</strong></td><td>Allentown</td><td>2 bed</td><td>Casey Nguyen</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>5th St Rowhome 1</strong></td><td>Bethlehem</td><td>3 bed</td><td>Morgan Reed</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>5th St Rowhome 2</strong></td><td>Bethlehem</td><td>3 bed</td><td>Alex Rivera</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>5th St Rowhome 3</strong></td><td>Bethlehem</td><td>2 bed</td><td>Sam Whitfield</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>College Hill #1</strong></td><td>Easton</td><td>1 bed</td><td>Taylor Brooks</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>College Hill #2</strong></td><td>Easton</td><td>1 bed</td><td>Jamie Ortiz</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>College Hill #3</strong></td><td>Easton</td><td>2 bed</td><td>Riley Chen</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>College Hill #4</strong></td><td>Easton</td><td>2 bed</td><td>Drew Patterson</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>Fairview Ave #2</strong></td><td>Allentown</td><td>1 bed</td><td>Quinn Adams</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>Fairview Ave #5</strong></td><td>Allentown</td><td>2 bed</td><td>Skyler Moore</td><td><span class='badge b-ok'>Occupied</span></td></tr><tr><td><strong>Fairview Ave #7</strong></td><td>Allentown</td><td>1 bed</td><td>Avery Collins</td><td><span class='badge b-ok'>Occupied</span></td></tr></tbody></table></div></section>
+<!-- Component: MessageTemplates -->
+<section aria-labelledby="tpl-h"><p class="kicker">Tenant message templates</p><h2 id="tpl-h">Updates tenants actually read</h2>
+<div class="grid"><article class='card'><h3>Request received</h3><p class='muted'>“Thanks — your maintenance request WO-____ is in. We will update you here when it is triaged. Emergency? Call us directly.”</p><p class='small muted'>Sample template — fictional landlord.</p></article><article class='card'><h3>Scheduled</h3><p class='muted'>“Your repair is scheduled for Thursday between 10 AM and noon. Please confirm entry permission or reply to reschedule.”</p><p class='small muted'>Sample template — fictional landlord.</p></article><article class='card'><h3>Completed</h3><p class='muted'>“Work order WO-____ is complete. Reply if the issue returns within 14 days and we will reopen it at no hassle.”</p><p class='small muted'>Sample template — fictional landlord.</p></article><article class='card'><h3>Renewal invite</h3><p class='muted'>“Your lease ends in 60 days. Renewal terms are attached — reply by the 15th to lock your rate and avoid a month-to-month premium.”</p><p class='small muted'>Sample template — fictional landlord.</p></article><article class='card'><h3>Inspection notice</h3><p class='muted'>“Your unit's rental inspection is scheduled next week. Here is what inspectors check and how to prepare in 15 minutes.”</p><p class='small muted'>Sample template — fictional landlord.</p></article><article class='card'><h3>Seasonal reminder</h3><p class='muted'>“Freeze warning this week: keep heat at 65°F+, open sink cabinets on exterior walls, and report any pipe concerns immediately.”</p><p class='small muted'>Sample template — fictional landlord.</p></article></div></section>
+<!-- Component: TurnChecklist -->
+<section aria-labelledby="turn-h"><p class="kicker">Unit turns</p><h2 id="turn-h">Turn checklist between tenants</h2>
+<div class="grid2"><div class="card"><h3>Every turn, same list</h3><ul class="tight muted"><li>Locks rekeyed & codes reset</li><li>Smoke/CO detectors tested & dated</li><li>Paint touch-up / full repaint decision</li><li>Deep clean incl. appliances</li><li>Carpet/floor condition photos</li><li>Water shutoffs & breaker panel labeled</li><li>Lease, lead pamphlet & city docs ready</li><li>Listing photos & rent price check</li></ul></div>
+<div class="card"><h3>Monthly owner rhythm (sample)</h3>
+<ul class="tight muted">
+<li><strong>Week 1:</strong> rent roll review, late-fee decisions, expiry scan</li>
+<li><strong>Week 2:</strong> batch Low-urgency work orders into one handyman visit</li>
+<li><strong>Week 3:</strong> inspection prep and vendor invoice review</li>
+<li><strong>Week 4:</strong> renewal outreach for leases ending in 60–90 days</li>
+</ul>
+<p class="muted">Small landlords win on rhythm, not heroics. The board and tracker above are that rhythm, made visible.</p></div></div></section>
+
+
+<!-- Component: MaintenancePlaybook -->
+<section aria-labelledby="play-h"><p class="kicker">Maintenance playbook</p><h2 id="play-h">Category playbooks behind the board</h2>
+<p class="muted">Every work-order category has a one-paragraph playbook so triage is consistent whether you or a helper is on call.</p>
+<div class="grid"><article class='card'><h3>Plumbing</h3><p class='muted'>Shutoff locations per unit, water-heater ages, and a leak-response order: stop water, protect floors, photo, dispatch.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Heating / cooling</h3><p class='muted'>No-heat is an emergency in a PA winter. Filter sizes, furnace ages, and space-heater safety rules live on the unit record.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Electrical</h3><p class='muted'>Breaker panel maps, GFCI locations, and a strict rule: tenants reset breakers once, then call — never open panels.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Appliances</h3><p class='muted'>Model/serial/age per unit so a fridge failure is a decision, not a research project. Repair-vs-replace threshold set in advance.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Doors, locks & windows</h3><p class='muted'>Rekey on every turn, window-lock checks at inspection prep, and spare-key custody logged.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Pest</h3><p class='muted'>Prevention first: sealing, trash discipline, and quarterly treatment for multi-unit buildings in this sample plan.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Roof & exterior</h3><p class='muted'>Gutter cleaning, ice-dam watch, sidewalk/snow responsibilities spelled out in the lease and the tracker.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article><article class='card'><h3>Safety devices</h3><p class='muted'>Smoke and CO detector dates tracked like leases — expiry badges, not sticky notes.</p><p class='small muted'>Sample playbook entry — fictional portfolio.</p></article></div></section>
+<!-- Component: SeasonalCalendar -->
+<section aria-labelledby="season-h"><p class="kicker">Seasonal calendar (PA)</p><h2 id="season-h">Preventive work by season</h2>
+<div class="tablewrap"><table aria-label="Sample seasonal maintenance calendar"><thead><tr><th>Season</th><th>Focus</th></tr></thead><tbody><tr><td><strong>Spring</strong></td><td>Gutters, exterior paint touch-ups, AC checks, lease-renewal outreach for summer expiries.</td></tr><tr><td><strong>Summer</strong></td><td>Turn season: paint, clean, rekey, photograph, list. Pest prevention at peak.</td></tr><tr><td><strong>Fall</strong></td><td>Furnace service, filter swaps, pipe insulation, snow-removal contracts confirmed.</td></tr><tr><td><strong>Winter</strong></td><td>No-heat readiness, freeze alerts to tenants, ice/snow logs, holiday coverage for emergencies.</td></tr></tbody></table></div>
+<p class="muted">Preventive tasks become work orders automatically in a production build — the board fills itself before tenants have to ask.</p></section>
+
+
+<!-- Component: LandlordGuide -->
+<section aria-labelledby="guide-h"><p class="kicker">Owner guide</p><h2 id="guide-h">Policies behind the paperwork</h2>
+<div class="grid"><article class='card'><h3>Rent & fees policy</h3><p class='muted'>Due date, grace period, late fee, and payment methods in plain language in the lease — and repeated kindly in the renewal template.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>Security deposits</h3><p class='muted'>PA rules on deposit limits, escrow, and return timelines are tracked per unit; confirm current law and local ordinances.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>Lead paint</h3><p class='muted'>Pre-1978 homes carry federal disclosure duties and some PA cities add lead-cert requirements — the tracker stores cert dates per unit.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>Insurance</h3><p class='muted'>Landlord policy, umbrella coverage, and tenant renter's-insurance requirements reviewed at every renewal.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>Fair housing</h3><p class='muted'>Consistent screening criteria, applied the same way to every applicant, documented and kept on file.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>Eviction avoidance</h3><p class='muted'>Early, documented communication and payment plans beat court. The board's history shows good-faith maintenance, too.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>Record keeping</h3><p class='muted'>Leases, inspections, work orders, photos, and messages in one place per unit — audit-ready without a filing cabinet.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article><article class='card'><h3>When to hire help</h3><p class='muted'>Past ~20 units, a part-time coordinator using this board costs less than vacancy and turnover caused by slow responses.</p><p class='small muted'>Sample operations note — not legal advice; confirm PA and municipal rules.</p></article></div></section>
+
+
+<!-- Component: PrepChecklist -->
+<section aria-labelledby="prep-land-h"><p class="kicker">Preparation</p><h2 id="prep-land-h">What an inspection prep covers</h2>
+<div class="grid"><article class='card'><h3>Detectors tested</h3><p class='muted'>Smoke and CO units dated and working.</p><p class='small muted'>Sample checklist item for this fictional prototype.</p></article><article class='card'><h3>Egress clear</h3><p class='muted'>Windows and doors open, locks function.</p><p class='small muted'>Sample checklist item for this fictional prototype.</p></article><article class='card'><h3>Water & heat</h3><p class='muted'>No leaks, heat runs, shutoffs accessible.</p><p class='small muted'>Sample checklist item for this fictional prototype.</p></article><article class='card'><h3>Electrical</h3><p class='muted'>GFCI protection where required, panel labeled.</p><p class='small muted'>Sample checklist item for this fictional prototype.</p></article><article class='card'><h3>Exterior</h3><p class='muted'>Steps, rails, lighting, and address numbers.</p><p class='small muted'>Sample checklist item for this fictional prototype.</p></article><article class='card'><h3>Paperwork</h3><p class='muted'>License, lead docs, and lease on file.</p><p class='small muted'>Sample checklist item for this fictional prototype.</p></article></div></section>
+
+<!-- Component: PhilosophyNote -->
+<section><div class='card'><h3>How we work (sample)</h3><p class='muted'>A note on tenant trust: most maintenance frustration is not the repair itself, it is silence. A reference code, a triage update, and a scheduled window — even a few days out — turn an anxious tenant into a patient one. That is why every status move on this board is designed to send an update, and why the request form promises a response target by urgency rather than a vague 'we will get to it.'</p><p class='muted'>A note on tenant trust: most maintenance frustration is not the repair itself, it is silence. A reference code, a triage update, and a scheduled window — even a few days out — turn an anxious tenant into a patient one. That is why every status move on this board is designed to send an update, and why the request form promises a response target by urgency rather than a vague 'we will get to it.'</p></div></section>
+<!-- Component: OwnerNote --><section><div class='card'><h3>Scaling from 5 to 50 units (sample)</h3><p class='muted'>At five units you can hold everything in your head. At fifteen, texts and sticky notes start dropping balls: an inspection here, a renewal there, a leak reported twice and fixed never. At fifty, the system is the business. This prototype is designed for that middle stretch — structured tenant intake, one triage board, and expiry warnings — so adding units does not mean adding chaos. Each new property is just more rows in the same tables and more cards on the same board.</p></div></section>
+<!-- Component: Faq -->
+<section id="faq" aria-labelledby="faq-h"><p class="kicker">FAQ</p><h2 id="faq-h">Questions a small landlord would ask</h2>
+<details><summary>Do tenants need an app or account?</summary><p class="muted">No — in this prototype the form is a simple mobile web page. A production version could text tenants a link per unit.</p></details>
+<details><summary>Does this collect rent?</summary><p class="muted">Not in this slice. This demo covers maintenance + expiries; rent collection would be a separate module and no payment is processed here.</p></details>
+<details><summary>How do inspection rules work across PA towns?</summary><p class="muted">They vary by municipality, so the tracker stores a due date per unit rather than assuming one statewide cycle. Confirm local requirements.</p></details>
+<details><summary>Are these tenants and properties real?</summary><p class="muted">No. Every name, unit, and date is fictional sample data. There are no testimonials in this demo.</p></details>
+</section>
+</main>
+
+<!-- Component: Footer -->
+<footer><div class="wrap"><p><strong>Lehigh Valley Rentals</strong> — fictional sample landlord for prototype demonstration.</p>
+<p class="small">Demo only: nothing is sent, uploaded, stored on a server, or paid. Single HTML file; sections map to future React components (Nav, MaintenanceRequestForm, WorkOrderBoard, ExpiryTracker, VendorPanel).</p></div></footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function d(off){const x=new Date();x.setDate(x.getDate()+off);return x;}
+function fmt(dt){return dt.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+function daysUntil(dt){return Math.round((dt-new Date())/86400000);}
+function expiryBadge(dt){const n=daysUntil(dt);
+ if(n<0)return '<span class="badge b-bad">Overdue '+fmt(dt)+'</span>';
+ if(n<=60)return '<span class="badge b-warn">'+fmt(dt)+' ('+n+'d)</span>';
+ return '<span class="badge b-ok">'+fmt(dt)+'</span>';}
+function urgencyBadge(u){return '<span class="badge '+({Emergency:"b-bad",Urgent:"b-orange",Normal:"b-info",Low:"b-gray"}[u]||"b-gray")+'">'+u+'</span>';}
+
+const units=[
+ {unit:"Maple St Duplex — A (Allentown)",tenant:"Jordan Ellis",lease:d(140),insp:d(95)},
+ {unit:"Maple St Duplex — B (Allentown)",tenant:"Casey Nguyen",lease:d(38),insp:d(210)},
+ {unit:"5th St Rowhome 1 (Bethlehem)",tenant:"Morgan Reed",lease:d(260),insp:d(22)},
+ {unit:"5th St Rowhome 2 (Bethlehem)",tenant:"Alex Rivera",lease:d(-9),insp:d(160)},
+ {unit:"5th St Rowhome 3 (Bethlehem)",tenant:"Sam Whitfield",lease:d(90),insp:d(-14)},
+ {unit:"College Hill 6-plex #1 (Easton)",tenant:"Taylor Brooks",lease:d(180),insp:d(300)},
+ {unit:"College Hill 6-plex #2 (Easton)",tenant:"Jamie Ortiz",lease:d(55),insp:d(48)},
+ {unit:"College Hill 6-plex #3 (Easton)",tenant:"Riley Chen",lease:d(320),insp:d(120)},
+ {unit:"College Hill 6-plex #4 (Easton)",tenant:"Drew Patterson",lease:d(200),insp:d(75)},
+ {unit:"Fairview Ave 8-plex #2 (Allentown)",tenant:"Quinn Adams",lease:d(25),insp:d(190)},
+ {unit:"Fairview Ave 8-plex #5 (Allentown)",tenant:"Skyler Moore",lease:d(150),insp:d(15)},
+ {unit:"Fairview Ave 8-plex #7 (Allentown)",tenant:"Avery Collins",lease:d(290),insp:d(340)}
+];
+const cols=["New","Triaged","In progress","Done"];
+let workOrders=[
+ {id:"WO-1041",unit:units[2].unit,cat:"Heating / cooling",urg:"Emergency",desc:"No heat, thermostat reads 54°F. Tenant has space heater.",tenant:"Morgan Reed",col:0,age:"1 hr ago"},
+ {id:"WO-1040",unit:units[0].unit,cat:"Plumbing",urg:"Urgent",desc:"Kitchen sink leaking under cabinet, bucket in place.",tenant:"Jordan Ellis",col:1,age:"3 hrs ago"},
+ {id:"WO-1039",unit:units[6].unit,cat:"Appliance",urg:"Normal",desc:"Dishwasher not draining, standing water.",tenant:"Jamie Ortiz",col:0,age:"Yesterday"},
+ {id:"WO-1038",unit:units[8].unit,cat:"Door / lock / window",urg:"Urgent",desc:"Front door lock sticking, key hard to turn.",tenant:"Drew Patterson",col:2,age:"Yesterday"},
+ {id:"WO-1037",unit:units[1].unit,cat:"Electrical",urg:"Normal",desc:"Bedroom outlet dead, breaker not tripped.",tenant:"Casey Nguyen",col:1,age:"2 days ago"},
+ {id:"WO-1036",unit:units[10].unit,cat:"Plumbing",urg:"Emergency",desc:"Bathroom ceiling drip from unit above.",tenant:"Skyler Moore",col:2,age:"2 days ago"},
+ {id:"WO-1035",unit:units[4].unit,cat:"Pest",urg:"Normal",desc:"Ants in kitchen near sink.",tenant:"Sam Whitfield",col:0,age:"3 days ago"},
+ {id:"WO-1034",unit:units[7].unit,cat:"General / other",urg:"Low",desc:"Closet door off track.",tenant:"Riley Chen",col:3,age:"4 days ago"},
+ {id:"WO-1033",unit:units[9].unit,cat:"Appliance",urg:"Normal",desc:"Fridge running warm, freezer OK.",tenant:"Quinn Adams",col:1,age:"4 days ago"},
+ {id:"WO-1032",unit:units[11].unit,cat:"Heating / cooling",urg:"Low",desc:"Filter change due, tenant asks for spare.",tenant:"Avery Collins",col:3,age:"5 days ago"},
+ {id:"WO-1031",unit:units[3].unit,cat:"Plumbing",urg:"Urgent",desc:"Toilet running constantly, water bill concern.",tenant:"Alex Rivera",col:2,age:"5 days ago"},
+ {id:"WO-1030",unit:units[5].unit,cat:"General / other",urg:"Low",desc:"Paint scuffs in hallway, touch-up request.",tenant:"Taylor Brooks",col:0,age:"6 days ago"}
+];
+let nextWO=1042, actionLog=[];
+
+function toast(el,msg){el.textContent=msg;el.classList.add("show");}
+function updateStats(){
+ $("#statOpen").textContent=workOrders.filter(w=>w.col<3).length;
+ $("#statUrgent").textContent=workOrders.filter(w=>w.col<3&&(w.urg==="Urgent"||w.urg==="Emergency")).length;
+ $("#statExpiry").textContent=units.filter(u=>daysUntil(u.lease)<=60||daysUntil(u.insp)<=60).length;
+}
+function renderBoard(){
+ const f=$("#filter").value;
+ $("#woBoard").innerHTML=cols.map((col,ci)=>{
+  const cards=workOrders.filter(w=>w.col===ci&&(!f||w.urg===f));
+  return `<div class="col"><h3>${col}<span class="badge b-info">${cards.length}</span></h3>`+
+  (cards.length?cards.map(w=>`<article class="wo"><b>${w.id} · ${w.cat}</b>
+   <span class="small muted">${w.unit}<br>${w.tenant} · ${w.age}</span>
+   <p class="small" style="margin:.5em 0">${w.desc}</p>${urgencyBadge(w.urg)}
+   <p class="row" style="margin:10px 0 0">
+   ${ci>0?`<button class="btn small ghost" data-back="${w.id}">← Back</button>`:""}
+   ${ci<3?`<button class="btn small blue" data-fwd="${w.id}">${ci===2?"Mark done ✓":"Move →"}</button>`:'<span class="badge b-ok">Completed</span>'}
+   </p></article>`).join(""):'<p class="small muted">Nothing here.</p>')+`</div>`;}).join("");
+ $$("[data-fwd]").forEach(b=>b.onclick=()=>moveWO(b.dataset.fwd,1));
+ $$("[data-back]").forEach(b=>b.onclick=()=>moveWO(b.dataset.back,-1));
+ updateStats();
+}
+function moveWO(id,delta){const w=workOrders.find(x=>x.id===id);w.col=Math.max(0,Math.min(3,w.col+delta));
+ toast($("#boardToast"),w.id+" moved to “"+cols[w.col]+"”. In production the tenant would get a status text/email.");
+ renderBoard();}
+$("#filter").addEventListener("change",renderBoard);
+
+function renderExpiry(){
+ const f=$("#expFilter").value;
+ const rows=units.map((u,i)=>({...u,i})).filter(u=>{
+  const alert=daysUntil(u.lease)<=60||daysUntil(u.insp)<=60;
+  return !f||(f==="alert"?alert:!alert);});
+ $("#expTable").innerHTML=rows.length?rows.map(u=>`<tr>
+  <td><strong>${u.unit}</strong></td><td>${u.tenant}</td>
+  <td>${expiryBadge(u.lease)}${u.renewal?'<br><span class="badge b-info">Renewal started</span>':""}</td>
+  <td>${expiryBadge(u.insp)}${u.scheduled?'<br><span class="badge b-info">Inspection scheduled</span>':""}</td>
+  <td><button class="btn small ghost" data-sched="${u.i}">Mark inspection scheduled</button>
+      <button class="btn small blue" data-renew="${u.i}">Start renewal</button></td></tr>`).join("")
+  :'<tr><td colspan="5" class="muted">No units match this filter.</td></tr>';
+ $$("[data-sched]").forEach(b=>b.onclick=()=>{const u=units[+b.dataset.sched];u.scheduled=true;
+  logAction("Inspection scheduled for "+u.unit+" (was due "+fmt(u.insp)+").");
+  toast($("#expToast"),"Inspection marked scheduled for "+u.unit+".");renderExpiry();});
+ $$("[data-renew]").forEach(b=>b.onclick=()=>{const u=units[+b.dataset.renew];u.renewal=true;
+  logAction("Lease renewal started for "+u.tenant+" — "+u.unit+" (lease ends "+fmt(u.lease)+").");
+  toast($("#expToast"),"Renewal started for "+u.unit+". In production the tenant would receive renewal terms to e-sign.");renderExpiry();});
+ updateStats();
+}
+function logAction(msg){actionLog.unshift(new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+" — "+msg);
+ $("#actionLog").innerHTML=actionLog.map(a=>`<p class="small">• ${a}</p>`).join("");}
+$("#expFilter").addEventListener("change",renderExpiry);
+
+/* Photo preview (local only) */
+$("#photo").addEventListener("change",e=>{
+ const file=e.target.files&&e.target.files[0];const img=$("#photoPreview");
+ if(!file){img.style.display="none";$("#photoName").textContent="";return;}
+ const reader=new FileReader();
+ reader.onload=()=>{img.src=reader.result;img.style.display="block";
+  $("#photoName").textContent="Selected: "+file.name+" ("+Math.round(file.size/1024)+" KB) — preview only, not uploaded.";};
+ reader.readAsDataURL(file);
+});
+
+function setErr(id,msg){const e=$("#e-"+id),f=$("#"+id);e.textContent=msg;e.style.display=msg?"block":"none";f.classList.toggle("invalid",!!msg);return !msg;}
+$("#unit").innerHTML='<option value="">Choose your unit…</option>'+units.map(u=>`<option>${u.unit}</option>`).join("");
+$("#reqForm").addEventListener("submit",e=>{
+ e.preventDefault();let ok=true;
+ ok=setErr("tenant",$("#tenant").value.trim().length>=2?"":"Enter your name.")&&ok;
+ ok=setErr("unit",$("#unit").value?"":"Choose your unit.")&&ok;
+ ok=setErr("desc",$("#desc").value.trim().length>=12?"":"Describe the problem in at least 12 characters so the landlord can triage it.")&&ok;
+ if(!ok){$("#reqResult").innerHTML='<p class="err" style="display:block">Please fix the highlighted fields.</p>';return;}
+ const urg=document.querySelector('input[name="urgency"]:checked').value;
+ const id="WO-"+(nextWO++);
+ const photo=$("#photo").files&&$("#photo").files[0];
+ workOrders.unshift({id,unit:$("#unit").value,cat:$("#category").value,urg,
+  desc:$("#desc").value.trim(),tenant:$("#tenant").value.trim(),col:0,age:"Just now"});
+ renderBoard();
+ $("#reqResult").innerHTML=`<div class="toast show" role="status"><strong>Request received (demo).</strong><br>
+ Reference code: <strong>${id}</strong><br><br>
+ <strong>Exactly what the landlord would receive:</strong><br>
+ Tenant: ${$("#tenant").value.trim()} · Unit: ${$("#unit").value}<br>
+ Category: ${$("#category").value} · Urgency: ${urg}<br>
+ Problem: ${$("#desc").value.trim()}<br>
+ Entry: ${$("#access").value}<br>
+ Photo: ${photo?photo.name+" (previewed locally; would attach in production)":"(none attached)"}<br><br>
+ <span class="small">Demo only — nothing was sent or uploaded. Your request is now the newest card in the “New” column of the board below.</span></div>`;
+ document.querySelector("#board")?.scrollIntoView?.({behavior:"smooth"});
+});
+renderBoard();renderExpiry();
+</script>
+
+<script id="mvp-polish-js">
+(function(){
+"use strict";
+var NS="omnica-mvp:landlord-ops:";
+function lsGet(k,f){try{var v=localStorage.getItem(NS+k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function lsSet(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true;}catch(e){return false;}}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||"").trim());}
+function validPhone(v){return String(v||"").replace(/\D/g,"").length>=10;}
+function validZip(v){return /^\d{5}(-\d{4})?$/.test(String(v||"").trim());}
+window.__MVP__={ns:NS,validEmail:validEmail,validPhone:validPhone,validZip:validZip,get:lsGet,set:lsSet,
+ clear:function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}}};
+function fields(){return Array.prototype.slice.call(document.querySelectorAll("input,select,textarea")).filter(function(el){
+ var t=(el.type||"").toLowerCase();return !["file","password","submit","button","hidden","search"].includes(t)&&!/search|filter/i.test(el.id||"");});}
+function keyOf(el){return el.id?("id:"+el.id):(el.name?("name:"+el.name+":"+el.value):null);}
+function snapshot(){var o={};fields().forEach(function(el){var k=keyOf(el);if(!k)return;
+ o[k]=(el.type==="checkbox"||el.type==="radio")?!!el.checked:el.value;});return o;}
+function saveFields(){lsSet("fields",snapshot());}
+function restore(){var o=lsGet("fields",null);if(!o)return;fields().forEach(function(el){var k=keyOf(el);if(!k||!(k in o))return;
+ if(el.type==="checkbox"||el.type==="radio"){el.checked=!!o[k];}else{el.value=o[k];}
+ el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));});}
+function submissions(){return lsGet("submissions",[]);}
+function renderSaved(){var n=submissions().length;var c=document.getElementById("mvp-count");if(c)c.textContent=n?("Saved locally: "+n+" submission"+(n>1?"s":"")):"No saved submissions yet";
+ var box=document.getElementById("mvp-saved-list");if(!box)return;
+ if(!n){box.innerHTML="<p><strong>No saved submissions yet.</strong> Complete a form above and it will be saved here, in this browser only — nothing is sent anywhere.</p>";return;}
+ box.innerHTML=submissions().slice().reverse().map(function(s){
+  var vals=Object.keys(s.fields||{}).filter(function(k){var v=s.fields[k];return v!==true&&v!==false&&String(v).trim()!=="";})
+   .slice(0,8).map(function(k){return "<li>"+k.replace(/^id:/,"")+": "+String(s.fields[k]).replace(/[<>&]/g,"")+"</li>";}).join("");
+  return "<article><h3>"+String(s.form).replace(/[<>&]/g,"")+" — "+new Date(s.at).toLocaleString()+"</h3><ul>"+vals+"</ul></article>";}).join("");}
+function record(formId){var list=submissions();list.push({at:Date.now(),form:formId,fields:snapshot()});
+ if(list.length>20)list=list.slice(-20);lsSet("submissions",list);renderSaved();}
+function formLooksInvalid(form){if(form.querySelector('[aria-invalid="true"]'))return true;
+ var errs=form.querySelectorAll(".err,[role='alert']");for(var i=0;i<errs.length;i++){if(errs[i].textContent.trim()&&errs[i].offsetParent!==null)return true;}return false;}
+document.addEventListener("input",saveFields);document.addEventListener("change",saveFields);
+document.addEventListener("submit",function(ev){var f=ev.target;setTimeout(function(){if(!formLooksInvalid(f))record(f.id||"form");},50);},true);
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button");if(!b||b.type==="submit"||b.closest(".mvp-bar"))return;
+ if(!/btn|book|confirm|claim|add/i.test(b.id||""))return;
+ setTimeout(function(){var ok=document.querySelector("[id*='onfirm'],[id*='esult'],[id*='one']");
+  if(ok&&ok.textContent.trim()&&!ok.hidden&&ok.offsetParent!==null)record(b.id);},80);},true);
+var view=document.getElementById("mvp-view"),panel=document.getElementById("mvp-saved"),clear=document.getElementById("mvp-clear");
+if(view&&panel)view.addEventListener("click",function(){panel.hidden=!panel.hidden;view.setAttribute("aria-expanded",String(!panel.hidden));renderSaved();});
+if(clear)clear.addEventListener("click",function(){window.__MVP__.clear();location.reload();});
+restore();renderSaved();
+
+try{var savedWO=lsGet("board",null);if(savedWO){workOrders=savedWO.workOrders;actionLog=savedWO.actionLog||[];nextWO=savedWO.nextWO||nextWO;renderBoard();updateStats();
+ if(actionLog.length)document.getElementById("actionLog").innerHTML=actionLog.map(function(a){return '<p class="small">• '+a+"</p>";}).join("");}
+var persistWO=function(){setTimeout(function(){lsSet("board",{workOrders:workOrders,actionLog:actionLog,nextWO:nextWO});},80);};
+document.addEventListener("click",persistWO);document.addEventListener("submit",persistWO);}catch(e){}
+
+})();
+</script>
+</body>
+</html>

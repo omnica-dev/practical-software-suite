@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Trail — Document Chase (Demo)</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f1ea;color:#1c2430;line-height:1.55}
+:focus-visible{outline:3px solid #c5960c;outline-offset:2px;border-radius:4px}
+.demo{background:#7a1f1f;color:#fff;text-align:center;padding:.6rem 1rem;font-size:.9rem}.demo strong{color:#ffd94d}
+header{background:linear-gradient(135deg,#12263f,#1d3d63 60%,#27507e);color:#fff;padding:2.3rem 1rem 2.7rem}
+.wrap{max-width:1120px;margin:0 auto;padding:0 1rem}h1{font-family:Georgia,serif;font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.08;margin:.4rem 0}header p{color:#cfdff2;max-width:700px;font-size:1.05rem}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;font-weight:800;color:#e9b949}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.badge{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);padding:.35rem .7rem;border-radius:999px;font-size:.85rem}
+main{padding:1.2rem 0 3rem}.tabs{display:flex;flex-wrap:wrap;gap:.55rem;margin:-2rem 0 1.2rem;position:relative;z-index:2}
+.tab{flex:1 1 200px;border:2px solid #ddd6c4;background:#fff;border-radius:14px;padding:.9rem;cursor:pointer;text-align:left;font:inherit;box-shadow:0 6px 20px rgba(18,38,63,.08)}
+.tab b{display:block}.tab span{font-size:.85rem;color:#5c6672}.tab[aria-pressed="true"]{border-color:#1d3d63;background:#e8eff7;box-shadow:inset 0 0 0 1px #1d3d63}
+.grid{display:grid;grid-template-columns:1fr;gap:1.1rem}@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(300px,.95fr)}.sticky{position:sticky;top:1rem}}
+.card{background:#fff;border:1px solid #e3ddcc;border-radius:16px;padding:1.15rem;box-shadow:0 4px 18px rgba(18,38,63,.05);margin-bottom:1.1rem}
+.card h2{font-family:Georgia,serif;margin:.1rem 0 .4rem}.muted{color:#5c6672}.small{font-size:.88rem}
+label{font-weight:700;display:block;margin:.85rem 0 .3rem}input,select,textarea{width:100%;padding:.72rem .8rem;border:1.5px solid #b9c4d1;border-radius:10px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto;accent-color:#1d3d63;transform:scale(1.25)}
+.secure{background:#fff8e1;border:2px solid #c5960c;border-radius:14px;padding:1rem;margin-bottom:1.1rem}.secure b{color:#6b4e00}
+.bar{height:18px;background:#e6e1d2;border-radius:999px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#27507e,#2e7d32);transition:width .35s}
+.checkitem{display:flex;gap:.75rem;align-items:flex-start;border:1px solid #e3ddcc;border-radius:12px;padding:.8rem;margin:.5rem 0;background:#fffdf7}
+.checkitem.done{background:#eef6ee;border-color:#bcd8bc}.checkitem label{margin:0;cursor:pointer}.checkitem .hint{font-size:.85rem;color:#5c6672;display:block;font-weight:400}
+.tag{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:#e8eff7;color:#1d3d63;white-space:nowrap}
+.tag.req{background:#fbe9e7;color:#8e2323}.tag.over{background:#7a1f1f;color:#fff}.tag.ok{background:#e0f0e0;color:#1e5c1e}
+.btn{background:#1d3d63;color:#fff;border:0;border-radius:11px;padding:.85rem 1.15rem;font:inherit;font-weight:800;cursor:pointer}.btn:hover{background:#27507e}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-gold{background:#c5960c;color:#241a00}.btn-ghost{background:#fff;color:#1d3d63;border:1.5px solid #1d3d63}
+.tones{display:flex;flex-wrap:wrap;gap:.5rem}.tone{flex:1 1 110px;border:1.5px solid #b9c4d1;background:#fff;border-radius:11px;padding:.65rem;cursor:pointer;font:inherit;font-weight:800}
+.tone[aria-pressed="true"]{background:#1d3d63;color:#fff;border-color:#1d3d63}
+.msg{background:#f7f5ee;border:1px solid #e3ddcc;border-radius:14px;padding:1rem;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:.55rem;border-bottom:1px solid #e9e4d4;vertical-align:middle}.tbl{overflow-x:auto}
+.mini{height:10px;background:#e6e1d2;border-radius:999px;min-width:80px}.mini>div{height:100%;background:#27507e;border-radius:999px}
+details{border:1px solid #e3ddcc;border-radius:12px;padding:.8rem;margin:.55rem 0;background:#fff}summary{font-weight:800;cursor:pointer}
+footer{background:#12263f;color:#c9d8ea;padding:2rem 1rem;font-size:.9rem}.ok{background:#eef6ee;border:1.5px solid #2e7d32;border-radius:14px;padding:1rem}
+.err{color:#b00020;font-weight:700;font-size:.88rem;min-height:1.1em}.hidden{display:none!important}
+@media(max-width:480px){.card{padding:1rem}.tab{flex-basis:100%}}
+</style>
+<style id="mvp-polish-css">
+:focus-visible{outline:3px solid #b45309;outline-offset:2px;border-radius:4px}
+.mvp-skip{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:9999}
+.mvp-skip:focus{left:0}
+.mvp-bar{background:#111827;color:#f9fafb;padding:.55rem 1rem;font:500 .85rem/1.45 system-ui,sans-serif;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.mvp-bar button{background:#f59e0b;color:#111827;border:0;border-radius:6px;padding:.35rem .7rem;font-weight:700;cursor:pointer;min-height:36px}
+.mvp-bar button:focus-visible{outline:3px solid #fff}
+.mvp-saved{max-width:900px;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif}
+.mvp-saved[hidden]{display:none}
+@media (max-width:640px){input,select,textarea{font-size:16px!important}button{min-height:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head><body><a class="mvp-skip" href="#main">Skip to main content</a><div class="mvp-bar" role="note"><span><strong>MVP demo</strong> — fictional business &amp; data. Entries save only in this browser (localStorage); nothing is sent. Do not enter real personal, health, or financial data.</span><span id="mvp-count" aria-live="polite"></span><button type="button" id="mvp-view" aria-expanded="false">View saved</button><button type="button" id="mvp-clear">Clear saved data</button></div><section class="mvp-saved" id="mvp-saved" hidden aria-label="Saved submissions"><h2>Saved in this browser</h2><div id="mvp-saved-list"></div></section>
+<div class="demo"><strong>DEMO — fictional sample firms. No documents are collected, uploaded, or stored here.</strong> Checklists only; files belong in the firm's own secure storage.</div>
+<!-- Component: AppHeader -->
+<header><div class="wrap"><p class="eyebrow">Paper Trail · Sample document-chase system</p><h1>Stop chasing paperwork. Start seeing what's missing.</h1>
+<p>A client checklist portal, automatic nudge messages in three tones, and a staff dashboard with completion and overdue flags — without ever storing a sensitive document.</p>
+<div class="badges"><span class="badge">🔒 No uploads in this tool</span><span class="badge">Links to firm's secure storage</span><span class="badge">Sample data only</span></div></div></header>
+<main id="main" class="wrap">
+<!-- Component: ModeSwitcher -->
+<nav class="tabs" aria-label="Choose a firm type">
+<button class="tab" data-mode="tax" aria-pressed="true"><b>🧾 Accountant</b><span>Tax document checklist</span></button>
+<button class="tab" data-mode="law" aria-pressed="false"><b>⚖️ Small law firm</b><span>Client intake checklist</span></button>
+<button class="tab" data-mode="ins" aria-pressed="false"><b>🛡️ Insurance</b><span>Renewal document checklist</span></button></nav>
+
+<!-- Component: SecureStorageNotice (critical design constraint) -->
+<div class="secure" role="note"><b>🔒 How documents are handled — please read:</b> This tool <b>never collects or stores documents</b>. There is no file upload here, by design. Each checklist item in a production version links to <span id="secureWhere">the firm's client portal</span> — the secure storage the firm already uses (client portal, SharePoint, Drive, or practice-management system) — where encryption, access control, and retention policies already apply. This page only tracks <em>whether</em> each item has been provided. In this demo, use the “mark as provided” toggles to simulate progress.</div>
+
+<div class="grid"><div>
+<!-- Component: ClientChecklistPortal -->
+<section class="card"><h2 id="bizTitle">—</h2><p class="muted" id="bizKind"></p>
+<label for="clientName">Your name (for the message preview)</label><input id="clientName" value="Jordan" autocomplete="name">
+<p class="small muted" id="deadlineLine"></p>
+<div aria-live="polite" aria-atomic="true"><p><b id="progLabel">0 of 0 provided</b> · <span id="progPct">0%</span></p>
+<div class="bar" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><div id="progFill" style="width:0%"></div></div></div>
+<h3>Your checklist — mark each item as provided</h3><div id="checklist"></div>
+<p class="small muted">In production, each item would have a button like “Upload securely” that opens the firm's own secure storage in a new tab. That button is intentionally disabled in this demo:</p>
+<button class="btn" type="button" disabled aria-disabled="true">🔒 Open firm's secure upload (demo — disabled)</button>
+<div id="completeBox" aria-live="polite" style="margin-top:1rem"></div></section>
+
+<!-- Component: WhatsStillNeeded -->
+<section class="card"><h2>What's still needed</h2><div id="needed" aria-live="polite"></div></section>
+
+<!-- Component: StaffDashboard -->
+<section class="card"><h2>Staff dashboard <span class="tag">sample data</span></h2>
+<p class="muted small">Every client's completion at a glance. Overdue = past the firm's requested-by date with items outstanding.</p>
+<label for="filter">Filter clients</label><input id="filter" type="search" placeholder="Type to filter sample clients…">
+<div class="checkitem" style="margin-top:.7rem"><input type="checkbox" id="overdueOnly"><label for="overdueOnly">Show overdue only</label></div>
+<p class="small" id="dashSummary" aria-live="polite"></p>
+<div class="tbl"><table><thead><tr><th>Client (sample)</th><th>Completion</th><th></th><th>Status</th></tr></thead><tbody id="dashBody"></tbody></table></div></section>
+</div>
+<aside><div class="sticky">
+<!-- Component: NudgeComposer -->
+<section class="card"><p class="eyebrow" style="color:#8a6508">Automatic nudges</p><h2>Nudge message preview</h2>
+<p class="muted small">Generated from what's still missing. Pick a tone — production sends these on a schedule the firm sets.</p>
+<div class="tones" role="group" aria-label="Message tone">
+<button class="tone" data-tone="gentle" aria-pressed="true">🌱 Gentle</button>
+<button class="tone" data-tone="firm" aria-pressed="false">📌 Firm</button>
+<button class="tone" data-tone="final" aria-pressed="false">⏰ Final</button></div>
+<label for="channel">Channel</label><select id="channel"><option>Email</option><option>SMS text</option></select>
+<div class="msg" id="nudge" aria-live="polite" style="margin-top:.8rem"></div>
+<button class="btn btn-gold" id="copyBtn" type="button" style="margin-top:.8rem;width:100%">Copy message</button>
+<p class="small muted" id="copyNote" aria-live="polite"></p>
+<h3>Suggested send schedule</h3>
+<div class="tbl"><table><tr><th>When</th><th>Tone</th></tr>
+<tr><td>Checklist sent</td><td>Welcome + secure link</td></tr>
+<tr><td>14 days before deadline</td><td>🌱 Gentle</td></tr>
+<tr><td>7 days before</td><td>📌 Firm</td></tr>
+<tr><td>2 days before</td><td>⏰ Final</td></tr>
+<tr><td>Overdue</td><td>Staff call list (dashboard flag)</td></tr></table></div></section>
+<section class="card"><h2>At a glance</h2><div id="glance" aria-live="polite"></div></section>
+</div></aside></div>
+
+<section class="card"><h2>Why the secure-link design matters</h2>
+<div class="tbl"><table><tr><th>Approach</th><th>Where documents live</th><th>Risk</th></tr>
+<tr><td>Email attachments</td><td>Inboxes, forwarded copies, no access control</td><td>High — SSNs and financial records in plain email</td></tr>
+<tr><td>Uploads into a lightweight tool</td><td>A new database the firm must secure and audit</td><td>High — new breach target, compliance burden</td></tr>
+<tr><td><b>Checklist + secure-storage links (this design)</b></td><td>The firm's existing portal / SharePoint / Drive</td><td>Low — security stays with systems already vetted</td></tr></table></div>
+<p class="small muted">The checklist, nudges, and dashboard provide the workflow value. The firm's existing secure storage provides the vault. Separating the two is what makes this safe to sell to accountants, law firms, and insurance agencies.</p></section>
+<section class="card"><h2>Staff playbook by season &amp; practice</h2><details><summary>Tax season (Jan–Apr)</summary><p class='muted'>Send checklists in January with the secure portal link. Gentle nudge at 14 days before the firm's internal deadline (not April 15 — set it in March), firm at 7, final at 2. Dashboard overdue list becomes the morning call sheet. Extensions filed only for clients who communicated — the checklist history proves who did.</p></details><details><summary>Law firm intake (year-round)</summary><p class='muted'>Checklist goes out with the engagement letter. Intake review clock starts when required items hit 100%, which ends the 'we sent it weeks ago' ambiguity. Privileged material goes only through the firm's portal; the nudge messages never ask clients to email documents.</p></details><details><summary>Insurance renewal (30–60 days out)</summary><p class='muted'>Renewal checklist sent 45 days before the renewal date. Missing driver or claims info is the top cause of requotes and coverage gaps; the firm-tone nudge at 14 days and final at 5 days protects the renewal. Completed checklists make remarketing to other carriers fast when rates jump.</p></details></section>
+<section class="card"><h2>What improves, measurably</h2><div class="tbl"><table><tr><th>Measure</th><th>Before</th><th>With Paper Trail (sample workflow)</th></tr><tr><td>Hours spent chasing documents</td><td>Phone tag, voicemail, 'did you get my email?'</td><td>Dashboard shows exactly who is missing what</td></tr><tr><td>Missed deadlines</td><td>Discovered at the deadline</td><td>Overdue flags surface days earlier</td></tr><tr><td>Sensitive docs in email</td><td>SSNs and returns in inboxes</td><td>Secure-portal links only; nudges say so explicitly</td></tr><tr><td>Client confusion</td><td>'What do you still need from me?'</td><td>Personal checklist with live progress</td></tr><tr><td>Staff consistency</td><td>Depends who remembers to follow up</td><td>Same gentle/firm/final cadence for every client</td></tr><tr><td>Audit trail</td><td>Scattered email threads</td><td>Timestamped provided/missing history per client</td></tr></table></div></section>
+<section class="card"><h2>Pennsylvania professional-services calendar</h2><p class="muted small">Document demand is seasonal. Sending checklists ahead of each wave is the whole game.</p><div class="tbl"><table><tr><th>Month</th><th>Document focus</th></tr><tr><td><b>January</b></td><td>Tax checklists sent; W-2s arriving</td></tr><tr><td><b>February</b></td><td>1099s land; first gentle nudges</td></tr><tr><td><b>March</b></td><td>Firm internal tax deadline; firm-tone nudges</td></tr><tr><td><b>April</b></td><td>Filing deadline; extensions for non-responders</td></tr><tr><td><b>May</b></td><td>Post-season cleanup; insurance spring renewals</td></tr><tr><td><b>June</b></td><td>Mid-year law intake push; business renewals</td></tr><tr><td><b>July</b></td><td>Home insurance renewals; roof/HVAC updates</td></tr><tr><td><b>August</b></td><td>Back-to-school: dependent and childcare docs</td></tr><tr><td><b>September</b></td><td>Q3 estimates; fall renewal wave begins</td></tr><tr><td><b>October</b></td><td>Extension deadline; open-enrollment prep</td></tr><tr><td><b>November</b></td><td>Year-end planning document requests</td></tr><tr><td><b>December</b></td><td>Holiday slowdown — set up January checklists</td></tr></table></div></section>
+<section class="card"><h2>Compliance &amp; trust notes</h2><ul>
+<li><b>No document storage:</b> this tool holds checklist status only. That keeps it outside the blast radius of tax, legal-privilege, and insurance data rules that govern the documents themselves.</li>
+<li><b>Secure-link handoff:</b> every upload happens inside the firm's existing portal or storage, under their access controls, encryption, backup, and retention policy.</li>
+<li><b>Nudge wording never asks for email attachments</b> — each template directs clients to the secure portal and warns against emailing sensitive material.</li>
+<li><b>Sample data is labeled everywhere:</b> fictional firms, fictional clients, invented completion rates. No real testimonials or results are claimed.</li>
+<li><b>Accessibility:</b> labeled controls, keyboard-operable toggles and tone buttons, aria-live progress and message previews, and a progressbar role with numeric values for screen readers.</li>
+<li><b>Production path:</b> client accounts or magic links, scheduled nudge sending via the firm's email/SMS provider, staff roles, and an exportable completion report — all without changing the no-storage principle.</li></ul></section>
+<section class="card"><h2>Checklist templates included</h2><p class="muted small">Starting templates a firm would customize — add, remove, or reword items; mark each required or if-applicable; attach the secure-storage link per item or per checklist.</p><h3>🧾 Susquehanna Tax & Accounting — Accountant — tax documents</h3><div class='tbl'><table><tr><th>Checklist item</th><th>Category</th><th>Requirement</th><th>Client hint</th></tr><tr><td>W-2 forms (all employers)</td><td>Income</td><td>Required</td><td>One per job held in the tax year</td></tr><tr><td>1099-NEC / 1099-MISC</td><td>Income</td><td>Required</td><td>Freelance, gig, and contract income</td></tr><tr><td>1099-INT / 1099-DIV</td><td>Income</td><td>Required</td><td>Bank interest and dividends</td></tr><tr><td>Mortgage interest statement (1098)</td><td>Deductions</td><td>If applicable</td><td>From your mortgage servicer</td></tr><tr><td>Property tax receipts</td><td>Deductions</td><td>If applicable</td><td>County / school district receipts (PA)</td></tr><tr><td>Childcare expenses + provider EIN</td><td>Credits</td><td>If applicable</td><td>Needed for child & dependent care credit</td></tr><tr><td>Student loan interest (1098-E)</td><td>Deductions</td><td>If applicable</td><td>—</td></tr><tr><td>HSA / IRA contribution records</td><td>Retirement</td><td>If applicable</td><td>Form 5498 or year-end statement</td></tr><tr><td>Estimated tax payments made</td><td>Payments</td><td>Required</td><td>Dates and amounts paid to IRS + PA</td></tr><tr><td>Last year's tax return</td><td>Reference</td><td>Required</td><td>Helps catch carryovers</td></tr><tr><td>Photo ID + SSNs for dependents</td><td>Identity</td><td>Required</td><td>Provide via secure portal only — never email</td></tr><tr><td>Bank routing/account for refund</td><td>Payments</td><td>Required</td><td>Direct deposit details — secure portal only</td></tr></table></div><h3>⚖️ Allegheny Legal Group — Small law firm — client intake</h3><div class='tbl'><table><tr><th>Checklist item</th><th>Category</th><th>Requirement</th><th>Client hint</th></tr><tr><td>Government photo ID</td><td>Identity</td><td>Required</td><td>Driver's license or passport</td></tr><tr><td>Signed engagement letter</td><td>Agreements</td><td>Required</td><td>E-sign link sent separately</td></tr><tr><td>Relevant contracts / agreements</td><td>Case documents</td><td>Required</td><td>Anything you signed related to the matter</td></tr><tr><td>Correspondence with other party</td><td>Case documents</td><td>Required</td><td>Letters, emails, texts — via secure portal</td></tr><tr><td>Court papers received (if any)</td><td>Case documents</td><td>If applicable</td><td>Summons, complaint, notices</td></tr><tr><td>Timeline of events (your words)</td><td>Background</td><td>Required</td><td>Dates help more than length</td></tr><tr><td>Insurance policy / claim info</td><td>Insurance</td><td>If applicable</td><td>Policy number and claim correspondence</td></tr><tr><td>Financial records (if relevant)</td><td>Financial</td><td>If applicable</td><td>Only what your attorney requested</td></tr><tr><td>Witness names + contact info</td><td>Background</td><td>If applicable</td><td>—</td></tr><tr><td>Prior attorney records release</td><td>Agreements</td><td>If applicable</td><td>If you had previous counsel</td></tr></table></div><h3>🛡️ Keystone Insurance Partners — Insurance — renewal documents</h3><div class='tbl'><table><tr><th>Checklist item</th><th>Category</th><th>Requirement</th><th>Client hint</th></tr><tr><td>Current declarations page</td><td>Policy</td><td>Required</td><td>Shows current coverages and limits</td></tr><tr><td>Driver list + license numbers</td><td>Auto</td><td>Required</td><td>All household drivers — secure portal only</td></tr><tr><td>Vehicle list + VINs</td><td>Auto</td><td>Required</td><td>Year/make/model for each vehicle</td></tr><tr><td>Home updates (roof, HVAC, remodels)</td><td>Home</td><td>If applicable</td><td>Improvements can affect replacement cost</td></tr><tr><td>Claims in the last 3 years</td><td>History</td><td>Required</td><td>Even if with another carrier</td></tr><tr><td>Mortgagee / lienholder info</td><td>Home</td><td>If applicable</td><td>Lender name and loan number</td></tr><tr><td>Bundling: other policies</td><td>Discounts</td><td>If applicable</td><td>Life, umbrella, rental property</td></tr><tr><td>Proof of prior insurance</td><td>History</td><td>Required</td><td>Avoids a lapse-in-coverage surcharge</td></tr><tr><td>Alarm / safety device proof</td><td>Discounts</td><td>If applicable</td><td>Monitored alarm certificate</td></tr><tr><td>Business use of vehicle/home</td><td>Underwriting</td><td>If applicable</td><td>Rideshare, home business, rentals</td></tr></table></div></section>
+<section class="card"><h2>Owner notes: selling this to a firm</h2><p class="muted">The pitch is not software — it is evenings back during tax season, intake files that arrive complete, and renewals that do not lapse. Pricing conversations go better when anchored to staff hours: if chasing documents costs a two-person office five hours a week for twelve weeks, even a modest monthly fee pays for itself before the first deadline. Onboarding is deliberately light because there is no document migration: import the client list, pick a template, paste the firm's secure-portal link, set the nudge schedule, and send. That lightness is a direct result of the no-storage design — there is no vault to configure, audit, or insure. Firms that already pay for a client portal keep using it; this layer simply makes clients actually finish.</p><p class="muted">Common objections and honest answers: "Our portal already sends reminders" — then this adds the checklist, tone escalation, and overdue dashboard the portal lacks. "Clients won't use another link" — they use one personal checklist link, and uploads still happen in the portal they know. "Is our data safe?" — documents never enter this system; only completion status does, and that answer should be in writing in any real deployment.</p></section>
+<section class="card"><h2>What a production version adds (and deliberately does not)</h2><div class="tbl"><table><tr><th>Adds</th><th>Still never does</th></tr>
+<tr><td>Magic-link client access (no passwords to forget)</td><td>Store, scan, or transmit client documents</td></tr>
+<tr><td>Scheduled gentle/firm/final nudges via email/SMS</td><td>Ask clients to email sensitive attachments</td></tr>
+<tr><td>Staff roles, assignments, and internal notes on status</td><td>Replace the firm's portal, DMS, or practice software</td></tr>
+<tr><td>Completion reports and deadline countdowns</td><td>Hold SSNs, account numbers, or privileged content</td></tr>
+<tr><td>Template library per practice area</td><td>Require document migration during onboarding</td></tr></table></div>
+<p class="small muted">Keeping the right-hand column true is a feature, not a limitation — it is what lets a small firm adopt this without a security review of a new document vault.</p></section>
+<section class="card"><h2>Onboarding a firm in one afternoon</h2><ol>
+<li><b>Pick the template</b> — tax, intake, or renewal — and delete items the firm does not need. Most firms keep 8–12 items; longer lists get ignored.</li>
+<li><b>Paste the secure-storage link</b> — the firm's existing client portal or shared-drive request link. Test it as a client would, on a phone, before sending anything.</li>
+<li><b>Import the client list</b> — names and emails only. No documents, no SSNs, nothing sensitive crosses into this system.</li>
+<li><b>Set the deadline and nudge cadence</b> — gentle, firm, and final dates relative to the firm's internal deadline, not the statutory one.</li>
+<li><b>Send the first batch to five friendly clients</b> and watch the dashboard. Fix wording questions before the full send.</li>
+<li><b>Work the overdue list each morning</b> — the dashboard flag replaces the sticky notes; calls go only to clients the nudges did not move.</li></ol>
+<p class="muted">Training is one staff huddle: how to read completion percentages, when to mark an item not-applicable, and the golden rule — never ask a client to email a sensitive document; always point back to the secure portal link. Firms that follow that rule get the time savings without creating a new security problem, which is exactly the trade this design was built to offer.</p></section>
+<section class="card"><h2>A note on tone</h2><p class="muted">The three nudge tones exist because clients are not all late for the same reason. Some forgot (gentle works), some are overwhelmed (firm, with a short list and a clear next step, works), and some need to understand consequences (final, stating the deadline plainly, works). What never works is the same nagging message five times, or a threatening first contact. Firms can edit every word of these templates — the structure (what is missing, where to provide it securely, what happens next) is the part worth keeping.</p></section>
+<section class="card"><h2>Measuring whether it worked</h2><p class="muted">After one season a firm can compare: median days from checklist sent to complete, percentage complete before the first nudge, overdue count at the internal deadline, and staff hours spent on follow-up calls. Those four numbers tell the story without vanity metrics. If gentle nudges resolve most files, the cadence is right; if final reminders do the work, checklists are going out too late or lists are too long. The dashboard data makes that visible per client and per template item — an item everyone stalls on usually needs a clearer hint, not a firmer tone.</p></section>
+<section><h2>Questions, answered honestly</h2><details><summary>Does this page collect or store documents?</summary><p class='muted'>No — and that is deliberate. This demo has no file upload at all. Clients only check items off. In production, each checklist item links out to the firm's own secure storage (their client portal, SharePoint, Google Drive, or practice-management system), where access control, encryption, and retention already live. The checklist tracks status; the documents never touch this tool.</p></details><details><summary>Why not just build uploads into the tool?</summary><p class='muted'>Tax, legal, and insurance documents contain SSNs, financial records, and privileged material. Storing them in a lightweight web tool creates breach, compliance, and liability risk that small firms should not take on. Linking to storage the firm already trusts keeps the security boundary where it belongs.</p></details><details><summary>How do nudges work in production?</summary><p class='muted'>On a schedule the firm sets (for example 14, 7, and 2 days before a deadline), the system sends the gentle, then firm, then final message with the client's personal checklist link. Staff see who opened it and what is still missing, instead of chasing by phone.</p></details><details><summary>Are the clients shown real?</summary><p class='muted'>No. Every client, matter, and household is a labeled sample with invented completion percentages. No real names, documents, or testimonials appear anywhere in this demo.</p></details><details><summary>What does the staff dashboard replace?</summary><p class='muted'>The spreadsheet-and-sticky-notes system most small firms use during tax season, intake, or renewal. One view shows completion percentage, overdue flags, and exactly who needs a nudge today.</p></details></section>
+</main>
+<footer><div class="wrap"><b>Paper Trail</b> — fictional sample system. No real firms, clients, or documents. Nothing is uploaded or sent; entries save only in this browser, or stored. Component comments mark the future React split.</div></footer>
+<script>
+const MODES={"tax": {"brand": "Susquehanna Tax & Accounting", "kind": "Accountant \u2014 tax documents", "icon": "\ud83e\uddfe", "deadline": "April 15 filing deadline (sample)", "secure": "the firm's client portal", "items": [["W-2 forms (all employers)", "Income", "Required", "One per job held in the tax year"], ["1099-NEC / 1099-MISC", "Income", "Required", "Freelance, gig, and contract income"], ["1099-INT / 1099-DIV", "Income", "Required", "Bank interest and dividends"], ["Mortgage interest statement (1098)", "Deductions", "If applicable", "From your mortgage servicer"], ["Property tax receipts", "Deductions", "If applicable", "County / school district receipts (PA)"], ["Childcare expenses + provider EIN", "Credits", "If applicable", "Needed for child & dependent care credit"], ["Student loan interest (1098-E)", "Deductions", "If applicable", ""], ["HSA / IRA contribution records", "Retirement", "If applicable", "Form 5498 or year-end statement"], ["Estimated tax payments made", "Payments", "Required", "Dates and amounts paid to IRS + PA"], ["Last year's tax return", "Reference", "Required", "Helps catch carryovers"], ["Photo ID + SSNs for dependents", "Identity", "Required", "Provide via secure portal only \u2014 never email"], ["Bank routing/account for refund", "Payments", "Required", "Direct deposit details \u2014 secure portal only"]], "clients": [["Sample Client A \u2014 J. Miller", 92, 0], ["Sample Client B \u2014 R. Patel", 67, 3], ["Sample Client C \u2014 S. O'Brien", 100, 0], ["Sample Client D \u2014 T. Nguyen", 33, 9], ["Sample Client E \u2014 K. Smith", 75, 0], ["Sample Client F \u2014 D. Brown", 17, 14], ["Sample Client G \u2014 M. Garcia", 83, 0], ["Sample Client H \u2014 L. Wilson", 50, 5], ["Sample Client I \u2014 P. Johnson", 100, 0], ["Sample Client J \u2014 A. Davis", 42, 7]]}, "law": {"brand": "Allegheny Legal Group", "kind": "Small law firm \u2014 client intake", "icon": "\u2696\ufe0f", "deadline": "Intake review within 5 business days (sample)", "secure": "the firm's secure client portal", "items": [["Government photo ID", "Identity", "Required", "Driver's license or passport"], ["Signed engagement letter", "Agreements", "Required", "E-sign link sent separately"], ["Relevant contracts / agreements", "Case documents", "Required", "Anything you signed related to the matter"], ["Correspondence with other party", "Case documents", "Required", "Letters, emails, texts \u2014 via secure portal"], ["Court papers received (if any)", "Case documents", "If applicable", "Summons, complaint, notices"], ["Timeline of events (your words)", "Background", "Required", "Dates help more than length"], ["Insurance policy / claim info", "Insurance", "If applicable", "Policy number and claim correspondence"], ["Financial records (if relevant)", "Financial", "If applicable", "Only what your attorney requested"], ["Witness names + contact info", "Background", "If applicable", ""], ["Prior attorney records release", "Agreements", "If applicable", "If you had previous counsel"]], "clients": [["Sample Matter A \u2014 Estate plan", 80, 0], ["Sample Matter B \u2014 Contract dispute", 40, 6], ["Sample Matter C \u2014 Real estate closing", 100, 0], ["Sample Matter D \u2014 Family matter", 60, 2], ["Sample Matter E \u2014 Small business formation", 90, 0], ["Sample Matter F \u2014 Personal injury intake", 30, 11], ["Sample Matter G \u2014 Landlord/tenant", 70, 0], ["Sample Matter H \u2014 Probate", 50, 4]]}, "ins": {"brand": "Keystone Insurance Partners", "kind": "Insurance \u2014 renewal documents", "icon": "\ud83d\udee1\ufe0f", "deadline": "Renewal date in 30 days (sample)", "secure": "the agency's secure upload portal", "items": [["Current declarations page", "Policy", "Required", "Shows current coverages and limits"], ["Driver list + license numbers", "Auto", "Required", "All household drivers \u2014 secure portal only"], ["Vehicle list + VINs", "Auto", "Required", "Year/make/model for each vehicle"], ["Home updates (roof, HVAC, remodels)", "Home", "If applicable", "Improvements can affect replacement cost"], ["Claims in the last 3 years", "History", "Required", "Even if with another carrier"], ["Mortgagee / lienholder info", "Home", "If applicable", "Lender name and loan number"], ["Bundling: other policies", "Discounts", "If applicable", "Life, umbrella, rental property"], ["Proof of prior insurance", "History", "Required", "Avoids a lapse-in-coverage surcharge"], ["Alarm / safety device proof", "Discounts", "If applicable", "Monitored alarm certificate"], ["Business use of vehicle/home", "Underwriting", "If applicable", "Rideshare, home business, rentals"]], "clients": [["Sample Household A \u2014 Erie", 90, 0], ["Sample Household B \u2014 Lancaster", 60, 4], ["Sample Household C \u2014 Pittsburgh", 100, 0], ["Sample Household D \u2014 Scranton", 40, 8], ["Sample Household E \u2014 York", 80, 0], ["Sample Household F \u2014 Allentown", 20, 13], ["Sample Household G \u2014 Harrisburg", 70, 1], ["Sample Household H \u2014 Bethlehem", 100, 0], ["Sample Household I \u2014 Reading", 50, 6]]}};let mode='tax',tone='gentle',done=new Set();
+const $=id=>document.getElementById(id);
+function seed(){done=new Set();const items=MODES[mode].items;const n=Math.floor(items.length*0.42);for(let i=0;i<n;i++)done.add(i);}
+function render(){const m=MODES[mode];$('bizTitle').textContent=m.icon+' '+m.brand;$('bizKind').textContent=m.kind+' · sample branding';$('deadlineLine').textContent='🗓️ '+m.deadline;$('secureWhere').textContent=m.secure;
+ $('checklist').innerHTML=m.items.map((it,i)=>'<div class="checkitem'+(done.has(i)?' done':'')+'"><input type="checkbox" id="ci'+i+'" data-i="'+i+'" '+(done.has(i)?'checked':'')+'><label for="ci'+i+'">'+it[0]+' <span class="tag '+(it[2]==='Required'?'req':'')+'">'+it[2]+'</span> <span class="tag">'+it[1]+'</span>'+(it[3]?'<span class="hint">'+it[3]+'</span>':'')+'<span class="hint">'+(done.has(i)?'✓ Marked as provided (demo)':'Mark as provided when uploaded to secure storage')+'</span></label></div>').join('');
+ document.querySelectorAll('#checklist input').forEach(c=>c.addEventListener('change',()=>{const i=+c.dataset.i;c.checked?done.add(i):done.delete(i);render();}));
+ const total=m.items.length,pct=Math.round(done.size/total*100);
+ $('progLabel').textContent=done.size+' of '+total+' provided';$('progPct').textContent=pct+'% complete';
+ $('progFill').style.width=pct+'%';$('progBar').setAttribute('aria-valuenow',pct);
+ const missing=m.items.filter((_,i)=>!done.has(i));
+ $('needed').innerHTML=missing.length?'<p><b>'+missing.length+' item'+(missing.length>1?'s':'')+' still needed:</b></p><ul>'+missing.map(it=>'<li>'+it[0]+' <span class="tag '+(it[2]==='Required'?'req':'')+'">'+it[2]+'</span></li>').join('')+'</ul>':'<p class="ok">🎉 <b>All done!</b> Nothing is still needed. In production the firm would be notified automatically.</p>';
+ $('completeBox').innerHTML=pct===100?'<div class="ok"><b>Checklist complete (demo).</b> Reference: <b>PT-'+Math.random().toString(36).slice(2,8).toUpperCase()+'</b><br><span class="small">The firm would receive: client name, completion timestamp, and the item list — never the documents themselves, which live in secure storage.</span></div>':'';
+ renderNudge(missing);renderDash();renderGlance(pct,missing.length);}
+function renderNudge(missing){const m=MODES[mode],name=($('clientName').value||'there').split(' ')[0],chan=$('channel').value;
+ const list=missing.length?missing.map(i=>'• '+i[0]).join('\n'):'(nothing — checklist complete!)';
+ let body='';
+ if(!missing.length)body='Hi '+name+', great news — your checklist with '+m.brand+' is complete. Thank you! We will be in touch with next steps. (Sample message — not sent.)';
+ else if(tone==='gentle')body='Hi '+name+', a friendly hello from '+m.brand+'. When you have a moment, we still need:\n'+list+'\n\nYou can provide each item through our secure portal (link in your checklist) — please do not email sensitive documents. Questions? Just reply. Thank you!';
+ else if(tone==='firm')body='Hi '+name+', following up from '+m.brand+' — '+m.deadline.toLowerCase()+' is approaching and we are still missing:\n'+list+'\n\nPlease upload via the secure portal link in your checklist this week so we can keep your file on schedule. If something on the list does not apply to you, reply and let us know.';
+ else body='Hi '+name+', final reminder from '+m.brand+': we cannot complete your file without:\n'+list+'\n\n'+m.deadline+'. Please provide these through the secure portal today, or call us to discuss options — delays may affect your filing / matter / coverage. Thank you for acting quickly.';
+ $('nudge').textContent=(chan==='Email'&&missing.length?'Subject: '+(tone==='final'?'Final reminder — documents still needed':'Documents still needed')+' — '+m.brand+'\n\n':'')+body+'\n\n— Sample message generated locally. Not sent.';}
+function renderDash(){const m=MODES[mode],f=($('filter').value||'').toLowerCase(),oo=$('overdueOnly').checked;
+ const rows=m.clients.filter(c=>(!f||c[0].toLowerCase().includes(f))&&(!oo||c[2]>0));
+ $('dashBody').innerHTML=rows.map(c=>'<tr><td>'+c[0]+'</td><td><div class="mini" role="img" aria-label="'+c[1]+' percent complete"><div style="width:'+c[1]+'%"></div></div></td><td><b>'+c[1]+'%</b></td><td>'+(c[1]===100?'<span class="tag ok">Complete</span>':c[2]>0?'<span class="tag over">Overdue '+c[2]+'d</span>':'<span class="tag">In progress</span>')+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">No sample clients match that filter.</td></tr>';
+ const over=m.clients.filter(c=>c[2]>0).length,comp=m.clients.filter(c=>c[1]===100).length,avg=Math.round(m.clients.reduce((s,c)=>s+c[1],0)/m.clients.length);
+ $('dashSummary').innerHTML='<b>'+m.clients.length+' sample clients</b> · average '+avg+'% complete · '+comp+' complete · <b>'+over+' overdue</b> needing a nudge or call today.';}
+function renderGlance(pct,missing){const m=MODES[mode];
+ $('glance').innerHTML='<p>📋 Checklist: <b>'+pct+'%</b> ('+missing+' missing)</p><p>👥 Sample clients tracked: <b>'+m.clients.length+'</b></p><p>⏰ Overdue in sample: <b>'+m.clients.filter(c=>c[2]>0).length+'</b></p><p>🔒 Documents stored here: <b>none, ever</b></p><p class="small muted">Exact summary a firm would receive per client: name, items provided / missing, completion %, last nudge sent, and overdue status. Documents stay in the firm\'s secure storage.</p>';}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===b));seed();render();}));
+document.querySelectorAll('.tone').forEach(b=>b.addEventListener('click',()=>{tone=b.dataset.tone;document.querySelectorAll('.tone').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+$('channel').addEventListener('change',render);$('clientName').addEventListener('input',render);
+$('filter').addEventListener('input',renderDash);$('overdueOnly').addEventListener('change',renderDash);
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('nudge').textContent);$('copyNote').textContent='✓ Copied. Paste it into your email or texting tool (demo — nothing was sent).';}catch(e){$('copyNote').textContent='Copy was blocked by the browser — select the message text above and copy manually.';}});
+seed();render();
+</script>
+<script id="mvp-polish-js">
+(function(){
+"use strict";
+var NS="omnica-mvp:document-chase:";
+function lsGet(k,f){try{var v=localStorage.getItem(NS+k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function lsSet(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true;}catch(e){return false;}}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||"").trim());}
+function validPhone(v){return String(v||"").replace(/\D/g,"").length>=10;}
+function validZip(v){return /^\d{5}(-\d{4})?$/.test(String(v||"").trim());}
+window.__MVP__={ns:NS,validEmail:validEmail,validPhone:validPhone,validZip:validZip,get:lsGet,set:lsSet,
+ clear:function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}}};
+function fields(){return Array.prototype.slice.call(document.querySelectorAll("input,select,textarea")).filter(function(el){
+ var t=(el.type||"").toLowerCase();return !["file","password","submit","button","hidden","search"].includes(t)&&!/search|filter/i.test(el.id||"");});}
+function keyOf(el){return el.id?("id:"+el.id):(el.name?("name:"+el.name+":"+el.value):null);}
+function snapshot(){var o={};fields().forEach(function(el){var k=keyOf(el);if(!k)return;
+ o[k]=(el.type==="checkbox"||el.type==="radio")?!!el.checked:el.value;});return o;}
+function saveFields(){lsSet("fields",snapshot());}
+function restore(){var o=lsGet("fields",null);if(!o)return;fields().forEach(function(el){var k=keyOf(el);if(!k||!(k in o))return;
+ if(el.type==="checkbox"||el.type==="radio"){el.checked=!!o[k];}else{el.value=o[k];}
+ el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));});}
+function submissions(){return lsGet("submissions",[]);}
+function renderSaved(){var n=submissions().length;var c=document.getElementById("mvp-count");if(c)c.textContent=n?("Saved locally: "+n+" submission"+(n>1?"s":"")):"No saved submissions yet";
+ var box=document.getElementById("mvp-saved-list");if(!box)return;
+ if(!n){box.innerHTML="<p><strong>No saved submissions yet.</strong> Complete a form above and it will be saved here, in this browser only — nothing is sent anywhere.</p>";return;}
+ box.innerHTML=submissions().slice().reverse().map(function(s){
+  var vals=Object.keys(s.fields||{}).filter(function(k){var v=s.fields[k];return v!==true&&v!==false&&String(v).trim()!=="";})
+   .slice(0,8).map(function(k){return "<li>"+k.replace(/^id:/,"")+": "+String(s.fields[k]).replace(/[<>&]/g,"")+"</li>";}).join("");
+  return "<article><h3>"+String(s.form).replace(/[<>&]/g,"")+" — "+new Date(s.at).toLocaleString()+"</h3><ul>"+vals+"</ul></article>";}).join("");}
+function record(formId){var list=submissions();list.push({at:Date.now(),form:formId,fields:snapshot()});
+ if(list.length>20)list=list.slice(-20);lsSet("submissions",list);renderSaved();}
+function formLooksInvalid(form){if(form.querySelector('[aria-invalid="true"]'))return true;
+ var errs=form.querySelectorAll(".err,[role='alert']");for(var i=0;i<errs.length;i++){if(errs[i].textContent.trim()&&errs[i].offsetParent!==null)return true;}return false;}
+document.addEventListener("input",saveFields);document.addEventListener("change",saveFields);
+document.addEventListener("submit",function(ev){var f=ev.target;setTimeout(function(){if(!formLooksInvalid(f))record(f.id||"form");},50);},true);
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button");if(!b||b.type==="submit"||b.closest(".mvp-bar"))return;
+ if(!/btn|book|confirm|claim|add/i.test(b.id||""))return;
+ setTimeout(function(){var ok=document.querySelector("[id*='onfirm'],[id*='esult'],[id*='one']");
+  if(ok&&ok.textContent.trim()&&!ok.hidden&&ok.offsetParent!==null)record(b.id);},80);},true);
+var view=document.getElementById("mvp-view"),panel=document.getElementById("mvp-saved"),clear=document.getElementById("mvp-clear");
+if(view&&panel)view.addEventListener("click",function(){panel.hidden=!panel.hidden;view.setAttribute("aria-expanded",String(!panel.hidden));renderSaved();});
+if(clear)clear.addEventListener("click",function(){window.__MVP__.clear();location.reload();});
+restore();renderSaved();
+
+try{var savedDone=lsGet("checklist",null);if(savedDone&&savedDone.mode===mode){done=new Set(savedDone.done);render();}
+document.addEventListener("change",function(){setTimeout(function(){lsSet("checklist",{mode:mode,done:Array.from(done)});},30);});}catch(e){}
+
+})();
+</script>
+</body></html>

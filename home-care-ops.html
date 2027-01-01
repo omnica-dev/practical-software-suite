@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keystone Care at Home — Caregiver Ops Demo (PA)</title>
+<meta name="description" content="Demo caregiver onboarding, credential tracking and open-shift board for a fictional Pennsylvania home care agency.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#17323a;background:#f4f8f7;line-height:1.55}
+a{color:#0b6b5d} :focus-visible{outline:3px solid #f2b705;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:99}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:#0d3b3e;color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{display:flex;gap:11px;align-items:center;font-weight:800;font-size:1.08rem}.logo small{display:block;font-weight:500;color:#bfe3dc;font-size:.78rem}
+.mark{width:42px;height:42px;border-radius:12px;background:#14b8a6;display:grid;place-items:center;font-size:22px}
+nav a{color:#e6fffa;text-decoration:none;margin-left:16px;font-weight:600;font-size:.94rem}nav a:hover{text-decoration:underline}
+.demo{background:#fff7d6;border-bottom:2px solid #f2b705;padding:10px 0;font-size:.92rem}
+.hero{background:linear-gradient(135deg,#0d3b3e,#0b6b5d 62%,#14b8a6);color:#fff;padding:48px 0 40px}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;margin:.2em 0;max-width:760px}.hero p{max-width:720px;color:#dcf5ef;font-size:1.08rem}
+.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-weight:800;font-size:.76rem;color:#fde68a}
+.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:#f2b705;color:#231a00;font-weight:800;cursor:pointer;text-decoration:none;font-size:.95rem}
+.btn:hover{filter:brightness(1.05)}.btn.secondary{background:#fff;color:#0d3b3e}.btn.teal{background:#0b6b5d;color:#fff}.btn.ghost{background:#e6f4f1;color:#0d3b3e;border:1px solid #b9dcd5}.btn.small{padding:7px 12px;font-size:.86rem}.btn.danger{background:#fee2e2;color:#7f1d1d}
+section{padding:34px 0}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.1em 0 .35em;color:#0d3b3e}h3{margin:.2em 0 .5em;color:#0d3b3e}.muted{color:#55707a}.small{font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:-26px;position:relative}
+.card{background:#fff;border:1px solid #dbe9e6;border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(13,59,62,.07)}
+.stat b{font-size:1.9rem;display:block;color:#0b6b5d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}@media(max-width:820px){.grid2{grid-template-columns:1fr}nav a{margin-left:0;margin-right:13px}}
+label{font-weight:700;display:block;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #9fb8b3;border-radius:10px;font:inherit;background:#fff;color:#17323a}
+textarea{min-height:84px}.err{color:#991b1b;font-size:.88rem;margin-top:4px;display:none}.invalid{border-color:#b91c1c!important}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.b-ok{background:#dcfce7;color:#14532d}.b-warn{background:#fef3c7;color:#713f12}.b-bad{background:#fee2e2;color:#7f1d1d}.b-info{background:#ccfbf1;color:#134e4a}.b-gray{background:#e5e7eb;color:#374151}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+@media(max-width:900px){.pipeline{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));overflow:visible}}
+.col{background:#e9f3f1;border-radius:16px;padding:12px;min-height:180px}.col h3{font-size:.95rem;display:flex;justify-content:space-between}
+.person{background:#fff;border-radius:13px;padding:12px;margin:10px 0;border:1px solid #dbe9e6}.person b{display:block}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:11px 10px;border-bottom:1px solid #e2eeeb;text-align:left;vertical-align:top}th{background:#0d3b3e;color:#fff}
+.tablewrap{overflow-x:auto;border-radius:16px;border:1px solid #dbe9e6}
+.check{display:flex;gap:10px;align-items:flex-start;background:#f8fbfb;border:1px solid #dbe9e6;border-radius:12px;padding:11px;margin:9px 0}.check input{width:auto;margin-top:4px;transform:scale(1.25)}
+.progress{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:#14b8a6;transition:width .3s}
+.shift{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.toast{background:#0d3b3e;color:#fff;border-radius:14px;padding:14px 16px;margin:16px 0;display:none}.toast.show{display:block}
+details{background:#fff;border:1px solid #dbe9e6;border-radius:14px;padding:14px 16px;margin:10px 0}summary{font-weight:800;cursor:pointer}
+footer{background:#0d3b3e;color:#cfe8e2;padding:34px 0;margin-top:20px}footer a{color:#fff}
+.kicker{color:#0b6b5d;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem}
+ul.tight{margin:.4em 0;padding-left:1.2em}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.spacer{flex:1}
+</style>
+
+<style id="mvp-polish-css">
+:focus-visible{outline:3px solid #b45309;outline-offset:2px;border-radius:4px}
+.mvp-skip{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:9999}
+.mvp-skip:focus{left:0}
+.mvp-bar{background:#111827;color:#f9fafb;padding:.55rem 1rem;font:500 .85rem/1.45 system-ui,sans-serif;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.mvp-bar button{background:#f59e0b;color:#111827;border:0;border-radius:6px;padding:.35rem .7rem;font-weight:700;cursor:pointer;min-height:36px}
+.mvp-bar button:focus-visible{outline:3px solid #fff}
+.mvp-saved{max-width:900px;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif}
+.mvp-saved[hidden]{display:none}
+@media (max-width:640px){input,select,textarea{font-size:16px!important}button{min-height:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><a class="mvp-skip" href="#main">Skip to main content</a><div class="mvp-bar" role="note"><span><strong>MVP demo</strong> — fictional business &amp; data. Entries save only in this browser (localStorage); nothing is sent. Do not enter real personal, health, or financial data.</span><span id="mvp-count" aria-live="polite"></span><button type="button" id="mvp-view" aria-expanded="false">View saved</button><button type="button" id="mvp-clear">Clear saved data</button></div><section class="mvp-saved" id="mvp-saved" hidden aria-label="Saved submissions"><h2>Saved in this browser</h2><div id="mvp-saved-list"></div></section>
+<a class="skip" href="#main">Skip to main content</a>
+<!-- Component: Nav -->
+<header><div class="wrap nav">
+<div class="logo"><span class="mark" aria-hidden="true">✚</span><span>Keystone Care at Home<small>Fictional sample agency · Harrisburg, PA area</small></span></div>
+<nav aria-label="Primary"><a href="#pipeline">Pipeline</a><a href="#credentials">Credentials</a><a href="#shifts">Open shifts</a><a href="#post">Post a shift</a><a href="#faq">FAQ</a></nav>
+</div></header>
+<div class="demo"><div class="wrap"><strong>Demo mode:</strong> Fictional sample data only. Nothing you enter is sent or stored on a server. State lives in this browser tab (and localStorage for checklist toggles). No payment is processed.</div></div>
+
+<!-- Component: Hero -->
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Pennsylvania home care operations</p>
+<h1>Hire caregivers faster. Never miss an expiring clearance.</h1>
+<p>One board for applicant pipeline, PA clearances, TB/CPR/training expiry, and filling open shifts — built for a small agency office that still runs on phone calls and spreadsheets.</p>
+<p class="row"><a class="btn" href="#shifts">See open shifts</a><a class="btn secondary" href="#credentials">Check credentials</a></p>
+</div></div>
+
+<main id="main" class="wrap">
+<!-- Component: StatsBar -->
+<div class="stats" aria-label="Agency snapshot">
+<div class="card stat"><b id="statApplicants">12</b>Applicants in pipeline</div>
+<div class="card stat"><b id="statReady">—</b>Ready to schedule</div>
+<div class="card stat"><b id="statAlerts">—</b>Credential alerts</div>
+<div class="card stat"><b id="statOpen">—</b>Open shifts to fill</div>
+</div>
+
+<!-- Component: HowItWorks -->
+<section aria-labelledby="how-h"><p class="kicker">How it works</p><h2 id="how-h">From application to first shift, without the spreadsheet chase</h2>
+<div class="grid">
+<article class="card"><h3>1. Move applicants forward</h3><p class="muted">Each stage has a clear next step. One click advances an applicant and updates counts instantly — try it below.</p></article>
+<article class="card"><h3>2. Track every expiry</h3><p class="muted">PA State Police clearance, Child Abuse clearance, FBI fingerprinting (when required), TB, CPR/First Aid, and annual training — flagged 45 days out.</p></article>
+<article class="card"><h3>3. Fill shifts with approval</h3><p class="muted">Post a shift, a caregiver claims it, office approves. The board updates so nobody double-books.</p></article>
+</div></section>
+
+<!-- Component: ApplicantPipeline -->
+<section id="pipeline" aria-labelledby="pipe-h">
+<p class="kicker">Applicant pipeline</p><h2 id="pipe-h">Who is where — and what is next?</h2>
+<p class="muted">Sample applicants (fictional). Use <strong>Move forward →</strong> to advance a stage. Search filters by name, town, or role.</p>
+<label for="search">Search applicants</label>
+<input id="search" type="search" placeholder="Try: York, CNA, Maria…" autocomplete="off">
+<div class="toast" id="pipeToast" role="status" aria-live="polite"></div>
+<div class="pipeline" id="pipelineBoard" style="margin-top:16px"></div>
+</section>
+
+<!-- Component: CredentialTracker -->
+<section id="credentials" aria-labelledby="cred-h">
+<p class="kicker">Credential tracker</p><h2 id="cred-h">Clearances, TB, CPR &amp; training — at a glance</h2>
+<p class="muted">Badges are computed from expiry dates relative to today: <span class="badge b-bad">Expired</span> <span class="badge b-warn">Expiring ≤45 days</span> <span class="badge b-ok">Compliant</span>. Toggle checklist items for the selected caregiver; progress and table update live.</p>
+
+<div class="grid2">
+<div class="card">
+<label for="caregiverSelect">Select caregiver to review checklist</label>
+<select id="caregiverSelect"></select>
+<div id="checklist" style="margin-top:8px"></div>
+<p><strong>Checklist completion:</strong> <span id="checkPct">0%</span></p>
+<div class="progress" aria-hidden="true"><i id="checkBar" style="width:0%"></i></div>
+<p class="small muted" aria-live="polite" id="checkMsg"></p>
+</div>
+<div class="card">
+<h3>What office staff do with an alert</h3>
+<ul class="tight">
+<li><strong>Expired:</strong> remove from schedule until renewed document is on file.</li>
+<li><strong>Expiring soon:</strong> text/email caregiver a renewal link and deadline.</li>
+<li><strong>Missing:</strong> cannot move to “Ready” — pipeline blocks it in a real build.</li>
+</ul>
+<h3>PA-flavored sample requirements</h3>
+<ul class="tight muted">
+<li>PA State Police criminal history clearance</li>
+<li>PA Child Abuse History clearance</li>
+<li>FBI fingerprint clearance where applicable</li>
+<li>TB screening, CPR/First Aid, annual in-service training</li>
+<li>Driver license &amp; auto insurance if transporting clients</li>
+</ul>
+<p class="small muted">Demo only — confirm current PA Department of Health / Department of Human Services requirements for your license type before relying on any checklist.</p>
+</div>
+</div>
+
+<div class="tablewrap" style="margin-top:18px">
+<table aria-label="Caregiver credential expiry table">
+<thead><tr><th>Caregiver</th><th>Town</th><th>Clearances</th><th>TB</th><th>CPR</th><th>Training</th><th>Status</th></tr></thead>
+<tbody id="credTable"></tbody>
+</table></div>
+</section>
+
+<!-- Component: OpenShiftBoard -->
+<section id="shifts" aria-labelledby="shift-h">
+<p class="kicker">Open-shift fill board</p><h2 id="shift-h">Open shifts that need a caregiver</h2>
+<p class="muted">Claim a shift as the selected caregiver, then approve or decline the claim as office staff. Approved shifts leave the open board and appear in “Filled.”</p>
+<label for="claimAs">Claim shifts as</label>
+<select id="claimAs"></select>
+<div class="toast" id="shiftToast" role="status" aria-live="polite"></div>
+<div class="grid" id="shiftBoard" style="margin-top:16px"></div>
+<h3 style="margin-top:26px">Filled shifts</h3>
+<div id="filledList" class="card"><p class="muted">No shifts filled yet in this demo session.</p></div>
+</section>
+
+<!-- Component: PostShiftForm -->
+<section id="post" aria-labelledby="post-h">
+<div class="grid2">
+<div class="card">
+<p class="kicker">Office only</p><h2 id="post-h">Post an open shift</h2>
+<form id="shiftForm" novalidate>
+<label for="client">Client initials / code *</label>
+<input id="client" name="client" placeholder="e.g. J.M. — Mechanicsburg" aria-describedby="e-client"><p class="err" id="e-client"></p>
+<label for="town">Town *</label>
+<input id="town" name="town" placeholder="e.g. Camp Hill" aria-describedby="e-town"><p class="err" id="e-town"></p>
+<label for="date">Shift date *</label>
+<input id="date" name="date" type="date" aria-describedby="e-date"><p class="err" id="e-date"></p>
+<label for="time">Time window *</label>
+<select id="time" name="time"><option>7:00 AM – 3:00 PM</option><option>9:00 AM – 1:00 PM</option><option>3:00 PM – 11:00 PM</option><option>11:00 PM – 7:00 AM (overnight)</option><option>Weekend 8:00 AM – 8:00 PM</option></select>
+<label for="careType">Care type</label>
+<select id="careType"><option>Companionship &amp; light housekeeping</option><option>Personal care (bathing, dressing)</option><option>Dementia care</option><option>Post-hospital / rehab support</option><option>Transportation &amp; errands</option></select>
+<label for="pay">Pay rate ($/hr) *</label>
+<input id="pay" type="number" min="10" max="60" step="0.25" value="17.50" aria-describedby="e-pay"><p class="err" id="e-pay"></p>
+<label for="notes">Notes for caregiver</label>
+<textarea id="notes" placeholder="Pets in home, lift equipment, parking, etc."></textarea>
+<p><button class="btn teal" type="submit">Post shift to board</button></p>
+</form>
+<div id="postResult" aria-live="polite"></div>
+</div>
+<aside class="card">
+<h3>What the business would receive</h3>
+<p class="muted">In a production version, posting a shift would:</p>
+<ul class="tight muted">
+<li>Create the shift on the caregiver-facing board</li>
+<li>Text/email eligible caregivers within the chosen radius</li>
+<li>Notify office when a claim comes in for approval</li>
+<li>Log who approved it, and when, for payroll/audit</li>
+</ul>
+<h3>Sample pay context (fictional)</h3>
+<p class="muted">Sample rates here ($16–$21/hr) are invented for demo purposes and are not a wage offer or market quote.</p>
+<h3>Coverage towns in sample data</h3>
+<p class="muted">Harrisburg · Camp Hill · Mechanicsburg · York · Lancaster · Hershey · Carlisle · Lebanon</p>
+</aside>
+</div>
+</section>
+
+<!-- Component: SchedulePreview -->
+<section aria-labelledby="sched-h"><p class="kicker">Schedule preview (sample week)</p><h2 id="sched-h">What a filled week looks like</h2>
+<p class="muted">Illustrative assignments only — client codes, not real people. In production this view syncs with payroll hours and flags overtime and travel gaps between visits.</p>
+<div class="tablewrap"><table aria-label="Sample weekly schedule"><thead><tr><th>Day</th><th>Caregiver</th><th>Client</th><th>Window</th><th>Type</th><th>Status</th></tr></thead><tbody>
+<tr><td>Monday</td><td>Priya Nair</td><td>J.M. · Mechanicsburg</td><td>9 AM–1 PM</td><td>Personal care</td><td><span class="badge b-ok">Confirmed</span></td></tr>
+<tr><td>Monday</td><td>Helen Park</td><td>E.S. · Camp Hill</td><td>7–11 AM</td><td>Companionship</td><td><span class="badge b-ok">Confirmed</span></td></tr>
+<tr><td>Tuesday</td><td>Samuel Osei</td><td>A.K. · Hershey</td><td>3–7 PM</td><td>Post-hospital</td><td><span class="badge b-warn">Awaiting confirm</span></td></tr>
+<tr><td>Wednesday</td><td>Priya Nair</td><td>N.C. · Mechanicsburg</td><td>12–6 PM</td><td>Light housekeeping</td><td><span class="badge b-ok">Confirmed</span></td></tr>
+<tr><td>Thursday</td><td>Helen Park</td><td>L.B. · Lancaster</td><td>10 AM–4 PM</td><td>Transportation</td><td><span class="badge b-ok">Confirmed</span></td></tr>
+<tr><td>Friday</td><td>Samuel Osei</td><td>M.P. · Carlisle</td><td>9 AM–5 PM</td><td>Personal care</td><td><span class="badge b-warn">Claim pending</span></td></tr>
+<tr><td>Saturday</td><td>— unfilled —</td><td>R.T. · Harrisburg</td><td>8 AM–8 PM</td><td>Dementia care</td><td><span class="badge b-bad">Open</span></td></tr>
+<tr><td>Sunday</td><td>Helen Park</td><td>G.F. · Harrisburg</td><td>7 AM–3 PM</td><td>Dementia care</td><td><span class="badge b-ok">Confirmed</span></td></tr>
+</tbody></table></div></section>
+
+<!-- Component: OnboardingPlaybook -->
+<section aria-labelledby="play-h"><p class="kicker">Onboarding playbook</p><h2 id="play-h">The 7-day path from application to ready</h2>
+<div class="grid">
+<article class="card"><h3>Day 0–1 · Screen</h3><p class="muted">Application review, phone screen, availability and travel-radius check, wage expectations set honestly up front.</p><ul class="tight muted"><li>Availability grid captured</li><li>Transportation confirmed</li><li>Deal-breakers surfaced early</li></ul></article>
+<article class="card"><h3>Day 2–3 · Interview</h3><p class="muted">Structured interview with scenario questions: a client refuses a shower, a family member asks for extra tasks, a shift runs long.</p><ul class="tight muted"><li>Skills checklist scored</li><li>References requested</li><li>Shadow shift offered</li></ul></article>
+<article class="card"><h3>Day 3–5 · Clearances</h3><p class="muted">Clearance links sent with plain-language instructions and a named office contact — most drop-off happens here without nudges.</p><ul class="tight muted"><li>Daily reminder until submitted</li><li>Upload from phone camera</li><li>Office verifies, not the caregiver</li></ul></article>
+<article class="card"><h3>Day 5–7 · Ready</h3><p class="muted">Orientation, skills sign-off, first-shift matching near home, and a check-in call after shift one.</p><ul class="tight muted"><li>First client matched by fit</li><li>Buddy caregiver assigned</li><li>30/60/90-day check-ins booked</li></ul></article>
+</div>
+<div class="card" style="margin-top:16px"><h3>Why applicants drop off — and what this board fixes (sample insights)</h3>
+<ul class="tight muted">
+<li><strong>Silence after applying:</strong> stage moves trigger a text, so nobody wonders if their application vanished.</li>
+<li><strong>Clearance confusion:</strong> each document has one link, one deadline, and one human to call.</li>
+<li><strong>First shift too far away:</strong> town and travel radius are visible before assignment, not after.</li>
+<li><strong>Expired paperwork surprises:</strong> 45-day warnings replace the scramble when a client audit lands.</li>
+</ul></div></section>
+
+<!-- Component: RolesReports -->
+<section aria-labelledby="roles-h"><p class="kicker">Roles &amp; reports</p><h2 id="roles-h">Who sees what, and what the owner reviews weekly</h2>
+<div class="grid2">
+<div class="card"><h3>Role permissions (production design)</h3>
+<table aria-label="Role permissions"><thead><tr><th>Role</th><th>Can do</th></tr></thead><tbody>
+<tr><td><strong>Owner / admin</strong></td><td>Everything, plus reports and pay rates</td></tr>
+<tr><td><strong>Scheduler</strong></td><td>Post/approve shifts, move pipeline, message caregivers</td></tr>
+<tr><td><strong>HR / compliance</strong></td><td>Verify documents, manage expiries, audit export</td></tr>
+<tr><td><strong>Caregiver</strong></td><td>See own shifts, claim open shifts, upload renewals</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Weekly owner report (sample)</h3>
+<ul class="tight muted">
+<li>Applicants by stage and days stuck in stage</li>
+<li>Credentials expiring in 45 / 14 / 1 days</li>
+<li>Open shifts, fill rate, and time-to-fill</li>
+<li>Caregivers approaching overtime</li>
+<li>Clients with no backup caregiver assigned</li>
+</ul>
+<p class="muted">That one-page report is the difference between running the agency and being run by it.</p></div>
+</div></section>
+
+
+<!-- Component: CoverageMap -->
+<section aria-labelledby="cov-h"><p class="kicker">Coverage planning</p><h2 id="cov-h">Where demand lives (sample towns)</h2>
+<p class="muted">Recruiting follows demand: if York weekends are always open, hiring ads and referral bonuses target York caregivers first.</p>
+<div class="tablewrap"><table aria-label="Sample coverage by town"><thead><tr><th>Town</th><th>Travel note</th><th>Typical need</th><th></th></tr></thead><tbody><tr><td><strong>Harrisburg</strong></td><td>18 min avg travel</td><td>High demand — dementia & overnight</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>Camp Hill</strong></td><td>12 min</td><td>Companionship & personal care</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>Mechanicsburg</strong></td><td>14 min</td><td>Post-hospital & rehab support</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>Hershey</strong></td><td>20 min</td><td>Medical-center discharge referrals (sample)</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>York</strong></td><td>25 min</td><td>Weekend coverage hardest to fill</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>Lancaster</strong></td><td>28 min</td><td>Transportation & errands</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>Carlisle</strong></td><td>22 min</td><td>Longer daytime shifts</td><td><span class='badge b-info'>Sample</span></td></tr><tr><td><strong>Lebanon</strong></td><td>26 min</td><td>Companionship, light housekeeping</td><td><span class='badge b-info'>Sample</span></td></tr></tbody></table></div></section>
+<!-- Component: MessageTemplates -->
+<section aria-labelledby="msg-h"><p class="kicker">Message templates</p><h2 id="msg-h">Texts the system would send</h2>
+<p class="muted">Short, human, one clear next step. Every template is editable by the agency in a production build.</p>
+<div class="grid"><article class='card'><h3>Application received</h3><p class='muted'>“Thanks for applying to Keystone Care at Home (sample). Next step: a 15-minute phone screen. Reply with two times that work this week.”</p><p class='small muted'>Sample message template — fictional agency.</p></article><article class='card'><h3>Clearance reminder</h3><p class='muted'>“Friendly reminder: your PA clearance upload is due Friday. Tap the link, snap a photo, done — call the office if you get stuck.”</p><p class='small muted'>Sample message template — fictional agency.</p></article><article class='card'><h3>Expiry warning (45 days)</h3><p class='muted'>“Your CPR card expires in 45 days. Book a renewal class now and upload the new card so your shifts are never interrupted.”</p><p class='small muted'>Sample message template — fictional agency.</p></article><article class='card'><h3>Shift claim approved</h3><p class='muted'>“You are confirmed for J.M. in Mechanicsburg, tomorrow 9 AM–1 PM. Address and care notes are in your schedule. Reply CONFIRM.”</p><p class='small muted'>Sample message template — fictional agency.</p></article><article class='card'><h3>First-shift check-in</h3><p class='muted'>“How did your first shift go? Anything you need — supplies, schedule change, a different client fit — tell us now, not later.”</p><p class='small muted'>Sample message template — fictional agency.</p></article></div></section>
+
+
+<!-- Component: TrainingCatalog -->
+<section aria-labelledby="train-h"><p class="kicker">Annual training</p><h2 id="train-h">In-service modules that feed the tracker</h2>
+<p class="muted">When a module is completed, the training expiry in the credential table moves — no separate spreadsheet to update.</p>
+<div class="grid"><article class='card'><h3>Dementia care basics</h3><p><span class='badge b-info'>2 hrs</span></p><p class='muted'>Communication, redirection, sundowning routines, and when to call the office instead of improvising.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Safe transfers & mobility</h3><p><span class='badge b-info'>2 hrs</span></p><p class='muted'>Gait belts, sit-to-stand assists, fall response, and documenting incidents the same shift.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Infection control</h3><p><span class='badge b-info'>1 hr</span></p><p class='muted'>Hand hygiene, glove use, laundry and bathroom cleaning order, and staying home when sick.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Medication reminders</h3><p><span class='badge b-info'>1 hr</span></p><p class='muted'>Reminder vs. administration boundaries, pill-organizer checks, and escalation for missed doses.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Nutrition & hydration</h3><p><span class='badge b-info'>1 hr</span></p><p class='muted'>Meal prep for common diets, hydration cues, and reporting appetite or weight changes.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Boundaries & professionalism</h3><p><span class='badge b-info'>1 hr</span></p><p class='muted'>Gifts, money, family requests outside the care plan, and protecting client privacy at all times.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Emergency response</h3><p><span class='badge b-info'>1.5 hrs</span></p><p class='muted'>Falls, chest pain, stroke signs, severe weather, and the exact call order: 911, office, family.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article><article class='card'><h3>Documentation</h3><p><span class='badge b-info'>0.5 hr</span></p><p class='muted'>Shift notes that protect the client, the caregiver, and the agency — what to write and what never to write.</p><p class='small muted'>Sample annual in-service module. Completion feeds the credential tracker above.</p></article></div></section>
+<!-- Component: ComplianceCalendar -->
+<section aria-labelledby="cal-h"><p class="kicker">Compliance calendar</p><h2 id="cal-h">The year, planned before it surprises you</h2>
+<div class="tablewrap"><table aria-label="Sample compliance calendar"><thead><tr><th>Month</th><th>Focus</th><th>What happens</th></tr></thead><tbody><tr><td><strong>January</strong></td><td>CPR renewal class roster</td><td>Book seats for every card expiring before April.</td></tr><tr><td><strong>February</strong></td><td>Clearance audit</td><td>Spot-check 10% of files against the tracker.</td></tr><tr><td><strong>March</strong></td><td>TB screening drive</td><td>On-site clinic day for staff due this quarter.</td></tr><tr><td><strong>April</strong></td><td>Training plan published</td><td>Annual in-service calendar sent to all caregivers.</td></tr><tr><td><strong>May</strong></td><td>Driver file review</td><td>Licenses and insurance for transporting caregivers.</td></tr><tr><td><strong>June</strong></td><td>Mid-year compliance report</td><td>Owner review: expiries, incidents, fill rate.</td></tr><tr><td><strong>September</strong></td><td>Flu-season readiness</td><td>Vaccination info, sick-call backup roster.</td></tr><tr><td><strong>November</strong></td><td>Holiday coverage plan</td><td>Open-shift board pre-filled for Thanksgiving/Christmas weeks.</td></tr></tbody></table></div></section>
+
+<!-- Component: Faq -->
+<section id="faq" aria-labelledby="faq-h"><p class="kicker">FAQ</p><h2 id="faq-h">Questions an agency owner would ask</h2>
+<details><summary>Does this replace our scheduling software?</summary><p class="muted">No — this prototype shows the onboarding + credential + shift-fill slice. A real build could sync with your existing scheduler or grow into it.</p></details>
+<details><summary>Can caregivers claim shifts from their phone?</summary><p class="muted">Yes. This page is mobile-first at 375px, and claim/approve are large tap targets with keyboard support.</p></details>
+<details><summary>What happens when a clearance expires?</summary><p class="muted">In production: automatic alerts at 45/14/1 days, scheduling block after expiry, and a renewal upload link for the caregiver.</p></details>
+<details><summary>Is any sample person real?</summary><p class="muted">No. Every name, town pairing, date, and rate is fictional sample data. There are no testimonials in this demo.</p></details>
+</section>
+</main>
+
+<!-- Component: Footer -->
+<footer><div class="wrap">
+<p><strong>Keystone Care at Home</strong> — fictional sample agency for prototype demonstration.</p>
+<p class="small">Demo only: nothing is sent, stored on a server, or paid. Built as a single HTML file; sections map to future React components (Nav, ApplicantPipeline, CredentialTracker, OpenShiftBoard, PostShiftForm).</p>
+</div></footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stages=["New","Screening","Interview","Clearances","Ready"];
+function d(offset){const x=new Date();x.setDate(x.getDate()+offset);return x;}
+function fmt(dt){return dt.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+function badgeFor(dt){const days=Math.round((dt-new Date())/86400000);
+ if(days<0)return '<span class="badge b-bad">Expired '+fmt(dt)+'</span>';
+ if(days<=45)return '<span class="badge b-warn">Expires '+fmt(dt)+' ('+days+'d)</span>';
+ return '<span class="badge b-ok">'+fmt(dt)+'</span>';}
+function statusFor(c){const dates=[c.clearance,c.tb,c.cpr,c.training];const days=dates.map(x=>(x-new Date())/86400000);
+ if(days.some(x=>x<0))return '<span class="badge b-bad">Action required</span>';
+ if(days.some(x=>x<=45))return '<span class="badge b-warn">Expiring soon</span>';
+ return '<span class="badge b-ok">Compliant</span>';}
+
+let applicants=[
+ {name:"Maria Delgado",town:"Harrisburg",role:"Home Health Aide",stage:3,exp:"4 yrs",note:"Dementia experience"},
+ {name:"James Whitaker",town:"York",role:"CNA",stage:2,exp:"6 yrs",note:"Weekends available"},
+ {name:"Priya Nair",town:"Mechanicsburg",role:"Home Health Aide",stage:4,exp:"3 yrs",note:"Ready — CPR current"},
+ {name:"Tanya Brooks",town:"Lancaster",role:"Companion Caregiver",stage:1,exp:"2 yrs",note:"Phone screen scheduled"},
+ {name:"Robert Kline",town:"Carlisle",role:"CNA",stage:0,exp:"8 yrs",note:"Applied via referral"},
+ {name:"Alicia Gomez",town:"Camp Hill",role:"Home Health Aide",stage:3,exp:"5 yrs",note:"Waiting on FBI result"},
+ {name:"Samuel Osei",town:"Hershey",role:"Home Health Aide",stage:4,exp:"4 yrs",note:"Overnight preferred"},
+ {name:"Karen Lutz",town:"Lebanon",role:"Companion Caregiver",stage:2,exp:"10 yrs",note:"Interview Thu"},
+ {name:"Devon Price",town:"Harrisburg",role:"CNA",stage:1,exp:"1 yr",note:"New grad"},
+ {name:"Helen Park",town:"Mechanicsburg",role:"Home Health Aide",stage:4,exp:"7 yrs",note:"Transportation OK"},
+ {name:"Marcus Reed",town:"York",role:"Home Health Aide",stage:0,exp:"3 yrs",note:"Applied yesterday"},
+ {name:"Julia Novak",town:"Lancaster",role:"CNA",stage:3,exp:"5 yrs",note:"TB renewal booked"}
+];
+
+let caregivers=[
+ {name:"Priya Nair",town:"Mechanicsburg",clearance:d(210),tb:d(160),cpr:d(300),training:d(120)},
+ {name:"Samuel Osei",town:"Hershey",clearance:d(95),tb:d(28),cpr:d(180),training:d(60)},
+ {name:"Helen Park",town:"Mechanicsburg",clearance:d(340),tb:d(240),cpr:d(40),training:d(200)},
+ {name:"Maria Delgado",town:"Harrisburg",clearance:d(-12),tb:d(90),cpr:d(150),training:d(30)},
+ {name:"Alicia Gomez",town:"Camp Hill",clearance:d(18),tb:d(300),cpr:d(-5),training:d(140)},
+ {name:"James Whitaker",town:"York",clearance:d(260),tb:d(200),cpr:d(220),training:d(15)},
+ {name:"Karen Lutz",town:"Lebanon",clearance:d(180),tb:d(110),cpr:d(260),training:d(90)},
+ {name:"Julia Novak",town:"Lancaster",clearance:d(75),tb:d(9),cpr:d(190),training:d(170)},
+ {name:"Devon Price",town:"Harrisburg",clearance:d(320),tb:d(280),cpr:d(310),training:d(300)},
+ {name:"Tanya Brooks",town:"Lancaster",clearance:d(140),tb:d(-30),cpr:d(80),training:d(45)}
+];
+const checklistItems=["Application & I-9 / work authorization","PA State Police clearance on file","PA Child Abuse clearance on file","FBI fingerprint clearance (if applicable)","TB screening current","CPR / First Aid current","Annual in-service training complete","Driver license & insurance (if transporting)","References checked (2)","Orientation & skills check signed off"];
+let checklistState={};
+try{checklistState=JSON.parse(localStorage.getItem("kch-checklist")||"{}");}catch(e){checklistState={};}
+caregivers.forEach((c,i)=>{if(!checklistState[c.name])checklistState[c.name]=checklistItems.map((_,j)=> j< (6+(i%5)) );});
+
+let shifts=[
+ {id:1,client:"J.M.",town:"Mechanicsburg",when:"Tomorrow · 9 AM–1 PM",type:"Personal care",pay:18.50,notes:"Shower assist, meal prep. Friendly dog.",claims:[]},
+ {id:2,client:"R.T.",town:"Harrisburg",when:"Sat · 8 AM–8 PM",type:"Dementia care",pay:20.00,notes:"Redirection, walks, no driving.",claims:[]},
+ {id:3,client:"E.S.",town:"Camp Hill",when:"Mon/Wed/Fri · 7–11 AM",type:"Companionship",pay:16.75,notes:"Light housekeeping, laundry.",claims:[{by:"Helen Park",status:"Pending"}]},
+ {id:4,client:"D.W.",town:"York",when:"Tonight · 11 PM–7 AM",type:"Overnight",pay:19.25,notes:"Overnight supervision, bedtime routine.",claims:[]},
+ {id:5,client:"L.B.",town:"Lancaster",when:"Sun · 10 AM–4 PM",type:"Transportation",pay:17.50,notes:"Church + grocery run. Mileage reimbursed (sample).",claims:[]},
+ {id:6,client:"A.K.",town:"Hershey",when:"Tue/Thu · 3–7 PM",type:"Post-hospital support",pay:19.00,notes:"Mobility assist after rehab discharge.",claims:[]},
+ {id:7,client:"M.P.",town:"Carlisle",when:"Fri · 9 AM–5 PM",type:"Personal care",pay:18.00,notes:"Bathing, dressing, meal prep.",claims:[{by:"Samuel Osei",status:"Pending"}]},
+ {id:8,client:"S.H.",town:"Lebanon",when:"Next Mon · 8 AM–12 PM",type:"Companionship",pay:16.50,notes:"Companionship and errands.",claims:[]},
+ {id:9,client:"G.F.",town:"Harrisburg",when:"Weekend · 7 AM–3 PM",type:"Dementia care",pay:21.00,notes:"Experienced caregiver preferred.",claims:[]},
+ {id:10,client:"N.C.",town:"Mechanicsburg",when:"Wed · 12–6 PM",type:"Light housekeeping",pay:17.00,notes:"Cleaning, organizing, meal prep.",claims:[]}
+];
+let filled=[], nextShiftId=11;
+
+function toast(el,msg){el.textContent=msg;el.classList.add("show");}
+function updateStats(){
+ $("#statApplicants").textContent=applicants.length;
+ $("#statReady").textContent=applicants.filter(a=>a.stage===4).length;
+ $("#statAlerts").textContent=caregivers.filter(c=>[c.clearance,c.tb,c.cpr,c.training].some(x=>(x-new Date())/86400000<=45)).length;
+ $("#statOpen").textContent=shifts.length;
+}
+function renderPipeline(){
+ const q=($("#search").value||"").toLowerCase();
+ $("#pipelineBoard").innerHTML=stages.map((stage,si)=>{
+  const people=applicants.map((a,i)=>({...a,i})).filter(a=>a.stage===si && (!q || (a.name+" "+a.town+" "+a.role).toLowerCase().includes(q)));
+  return `<div class="col"><h3>${stage}<span class="badge b-info">${people.length}</span></h3>`+
+   (people.length?people.map(a=>`<article class="person"><b>${a.name}</b><span class="small muted">${a.role} · ${a.town}<br>${a.exp} · ${a.note}</span><p style="margin:9px 0 0">${si<4?`<button class="btn small teal" data-move="${a.i}">Move forward →</button>`:'<span class="badge b-ok">Ready to schedule</span>'}</p></article>`).join(""):'<p class="small muted">No applicants here.</p>')+
+  `</div>`;}).join("");
+ $$("[data-move]").forEach(b=>b.onclick=()=>{const a=applicants[+b.dataset.move];a.stage=Math.min(4,a.stage+1);
+  toast($("#pipeToast"),a.name+" moved to “"+stages[a.stage]+"”. In production, the applicant would get a text/email with next steps.");
+  renderPipeline();updateStats();});
+}
+$("#search").addEventListener("input",renderPipeline);
+
+function renderCaregiverOptions(){
+ const opts=caregivers.map(c=>`<option>${c.name}</option>`).join("");
+ $("#caregiverSelect").innerHTML=opts; $("#claimAs").innerHTML=opts;
+}
+function renderChecklist(){
+ const name=$("#caregiverSelect").value; const state=checklistState[name]||[];
+ $("#checklist").innerHTML=checklistItems.map((item,i)=>`
+  <label class="check"><input type="checkbox" data-check="${i}" ${state[i]?"checked":""}>
+  <span><strong>${item}</strong><br><span class="small muted">${state[i]?"On file / complete (sample)":"Missing or pending — follow up"}</span></span></label>`).join("");
+ $$("[data-check]").forEach(cb=>cb.onchange=()=>{checklistState[name][+cb.dataset.check]=cb.checked;
+   try{localStorage.setItem("kch-checklist",JSON.stringify(checklistState));}catch(e){}
+   renderChecklist();});
+ const done=state.filter(Boolean).length, pct=Math.round(done/checklistItems.length*100);
+ $("#checkPct").textContent=pct+"% ("+done+"/"+checklistItems.length+")";
+ $("#checkBar").style.width=pct+"%";
+ $("#checkMsg").textContent=pct===100?name+" is fully credentialed in this sample checklist.":name+" still needs "+(checklistItems.length-done)+" item(s) before scheduling.";
+}
+$("#caregiverSelect").addEventListener("change",renderChecklist);
+
+function renderCredTable(){
+ $("#credTable").innerHTML=caregivers.map(c=>`<tr><td><strong>${c.name}</strong></td><td>${c.town}</td><td>${badgeFor(c.clearance)}</td><td>${badgeFor(c.tb)}</td><td>${badgeFor(c.cpr)}</td><td>${badgeFor(c.training)}</td><td>${statusFor(c)}</td></tr>`).join("");
+}
+function renderShifts(){
+ $("#shiftBoard").innerHTML=shifts.length?shifts.map(s=>`
+ <article class="card"><div class="shift"><div><h3>${s.client} — ${s.town}</h3>
+ <p class="muted" style="margin:.2em 0">${s.when}<br>${s.type} · <strong>$${s.pay.toFixed(2)}/hr</strong> (sample)</p>
+ <p class="small muted">${s.notes}</p></div><span class="badge ${s.claims.length?"b-warn":"b-info"}">${s.claims.length?"Claim pending":"Open"}</span></div>
+ ${s.claims.map((cl,ci)=>`<p class="small"><strong>${cl.by}</strong> claimed this shift — ${cl.status}
+   <button class="btn small teal" data-approve="${s.id}:${ci}">Approve</button>
+   <button class="btn small danger" data-decline="${s.id}:${ci}">Decline</button></p>`).join("")}
+ <p><button class="btn small ghost" data-claim="${s.id}">Claim as selected caregiver</button></p></article>`).join("")
+ :'<div class="card"><p class="muted">All sample shifts are filled. Post a new one below.</p></div>';
+ $$("[data-claim]").forEach(b=>b.onclick=()=>{const s=shifts.find(x=>x.id==b.dataset.claim);const who=$("#claimAs").value;
+  if(s.claims.some(c=>c.by===who)){toast($("#shiftToast"),who+" already claimed the "+s.town+" shift.");return;}
+  s.claims.push({by:who,status:"Pending"});
+  toast($("#shiftToast"),who+" claimed "+s.client+" ("+s.town+"). Office approval is now needed — use Approve on the card.");
+  renderShifts();});
+ $$("[data-approve]").forEach(b=>b.onclick=()=>{const [id,ci]=b.dataset.approve.split(":").map(Number);
+  const idx=shifts.findIndex(x=>x.id===id);const s=shifts[idx];const cl=s.claims[ci];
+  filled.unshift({...s,filledBy:cl.by});shifts.splice(idx,1);
+  toast($("#shiftToast"),"Approved: "+cl.by+" is assigned to "+s.client+" in "+s.town+" ("+s.when+"). Shift removed from open board.");
+  renderShifts();updateStats();});
+ $$("[data-decline]").forEach(b=>b.onclick=()=>{const [id,ci]=b.dataset.decline.split(":").map(Number);
+  const s=shifts.find(x=>x.id===id);const cl=s.claims.splice(ci,1)[0];
+  toast($("#shiftToast"),"Declined claim by "+cl.by+" for "+s.town+". Shift stays open.");
+  renderShifts();});
+ $("#filledList").innerHTML=filled.length?filled.map(s=>`<p><span class="badge b-ok">Filled</span> <strong>${s.client} — ${s.town}</strong> · ${s.when} · Assigned to <strong>${s.filledBy}</strong> · $${s.pay.toFixed(2)}/hr</p>`).join(""):'<p class="muted">No shifts filled yet in this demo session.</p>';
+}
+
+function setErr(id,msg){const e=$("#e-"+id),f=$("#"+id);e.textContent=msg;e.style.display=msg?"block":"none";f.classList.toggle("invalid",!!msg);return !msg;}
+$("#shiftForm").addEventListener("submit",ev=>{
+ ev.preventDefault();
+ let ok=true;
+ ok=setErr("client",$("#client").value.trim().length>=2?"":"Enter client initials or a code (at least 2 characters).")&&ok;
+ ok=setErr("town",$("#town").value.trim().length>=2?"":"Enter a town.")&&ok;
+ const dateVal=$("#date").value; const today=new Date();today.setHours(0,0,0,0);
+ ok=setErr("date",!dateVal?"Choose a shift date.":(new Date(dateVal+"T12:00:00")<today?"Date cannot be in the past.":""))&&ok;
+ const pay=parseFloat($("#pay").value);
+ ok=setErr("pay",(!pay||pay<10||pay>60)?"Enter a pay rate between $10 and $60/hr.":"")&&ok;
+ if(!ok){$("#postResult").innerHTML='<p class="err" style="display:block">Please fix the highlighted fields.</p>';return;}
+ const ref="SHIFT-"+Math.random().toString(36).slice(2,7).toUpperCase();
+ const when=new Date(dateVal+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+" · "+$("#time").value;
+ shifts.unshift({id:nextShiftId++,client:$("#client").value.trim(),town:$("#town").value.trim(),when,type:$("#careType").value,pay,notes:$("#notes").value.trim()||"No extra notes.",claims:[]});
+ renderShifts();updateStats();
+ $("#postResult").innerHTML=`<div class="toast show" role="status"><strong>Shift posted (demo).</strong> Reference ${ref}.<br>
+ ${$("#client").value.trim()} — ${$("#town").value.trim()} · ${when} · ${$("#careType").value} · $${pay.toFixed(2)}/hr.<br>
+ <span class="small">Nothing was sent or stored on a server. In production this is exactly what eligible caregivers and office staff would receive. Scroll up to the board to claim/approve it.</span></div>`;
+ ev.target.reset();$("#pay").value="17.50";
+ document.querySelector("#shifts")?.scrollIntoView?.({behavior:"smooth"});
+});
+
+renderPipeline();renderCaregiverOptions();renderChecklist();renderCredTable();renderShifts();updateStats();
+</script>
+
+<script id="mvp-polish-js">
+(function(){
+"use strict";
+var NS="omnica-mvp:home-care-ops:";
+function lsGet(k,f){try{var v=localStorage.getItem(NS+k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function lsSet(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true;}catch(e){return false;}}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||"").trim());}
+function validPhone(v){return String(v||"").replace(/\D/g,"").length>=10;}
+function validZip(v){return /^\d{5}(-\d{4})?$/.test(String(v||"").trim());}
+window.__MVP__={ns:NS,validEmail:validEmail,validPhone:validPhone,validZip:validZip,get:lsGet,set:lsSet,
+ clear:function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}}};
+function fields(){return Array.prototype.slice.call(document.querySelectorAll("input,select,textarea")).filter(function(el){
+ var t=(el.type||"").toLowerCase();return !["file","password","submit","button","hidden","search"].includes(t)&&!/search|filter/i.test(el.id||"");});}
+function keyOf(el){return el.id?("id:"+el.id):(el.name?("name:"+el.name+":"+el.value):null);}
+function snapshot(){var o={};fields().forEach(function(el){var k=keyOf(el);if(!k)return;
+ o[k]=(el.type==="checkbox"||el.type==="radio")?!!el.checked:el.value;});return o;}
+function saveFields(){lsSet("fields",snapshot());}
+function restore(){var o=lsGet("fields",null);if(!o)return;fields().forEach(function(el){var k=keyOf(el);if(!k||!(k in o))return;
+ if(el.type==="checkbox"||el.type==="radio"){el.checked=!!o[k];}else{el.value=o[k];}
+ el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));});}
+function submissions(){return lsGet("submissions",[]);}
+function renderSaved(){var n=submissions().length;var c=document.getElementById("mvp-count");if(c)c.textContent=n?("Saved locally: "+n+" submission"+(n>1?"s":"")):"No saved submissions yet";
+ var box=document.getElementById("mvp-saved-list");if(!box)return;
+ if(!n){box.innerHTML="<p><strong>No saved submissions yet.</strong> Complete a form above and it will be saved here, in this browser only — nothing is sent anywhere.</p>";return;}
+ box.innerHTML=submissions().slice().reverse().map(function(s){
+  var vals=Object.keys(s.fields||{}).filter(function(k){var v=s.fields[k];return v!==true&&v!==false&&String(v).trim()!=="";})
+   .slice(0,8).map(function(k){return "<li>"+k.replace(/^id:/,"")+": "+String(s.fields[k]).replace(/[<>&]/g,"")+"</li>";}).join("");
+  return "<article><h3>"+String(s.form).replace(/[<>&]/g,"")+" — "+new Date(s.at).toLocaleString()+"</h3><ul>"+vals+"</ul></article>";}).join("");}
+function record(formId){var list=submissions();list.push({at:Date.now(),form:formId,fields:snapshot()});
+ if(list.length>20)list=list.slice(-20);lsSet("submissions",list);renderSaved();}
+function formLooksInvalid(form){if(form.querySelector('[aria-invalid="true"]'))return true;
+ var errs=form.querySelectorAll(".err,[role='alert']");for(var i=0;i<errs.length;i++){if(errs[i].textContent.trim()&&errs[i].offsetParent!==null)return true;}return false;}
+document.addEventListener("input",saveFields);document.addEventListener("change",saveFields);
+document.addEventListener("submit",function(ev){var f=ev.target;setTimeout(function(){if(!formLooksInvalid(f))record(f.id||"form");},50);},true);
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button");if(!b||b.type==="submit"||b.closest(".mvp-bar"))return;
+ if(!/btn|book|confirm|claim|add/i.test(b.id||""))return;
+ setTimeout(function(){var ok=document.querySelector("[id*='onfirm'],[id*='esult'],[id*='one']");
+  if(ok&&ok.textContent.trim()&&!ok.hidden&&ok.offsetParent!==null)record(b.id);},80);},true);
+var view=document.getElementById("mvp-view"),panel=document.getElementById("mvp-saved"),clear=document.getElementById("mvp-clear");
+if(view&&panel)view.addEventListener("click",function(){panel.hidden=!panel.hidden;view.setAttribute("aria-expanded",String(!panel.hidden));renderSaved();});
+if(clear)clear.addEventListener("click",function(){window.__MVP__.clear();location.reload();});
+restore();renderSaved();
+
+try{var savedOps=lsGet("ops",null);if(savedOps){applicants=savedOps.applicants;shifts=savedOps.shifts;filled=savedOps.filled||[];nextShiftId=savedOps.nextShiftId||nextShiftId;
+ renderPipeline();renderShifts();updateStats();}
+var persistOps=function(){setTimeout(function(){lsSet("ops",{applicants:applicants,shifts:shifts,filled:filled,nextShiftId:nextShiftId});},80);};
+document.addEventListener("click",persistOps);document.addEventListener("submit",persistOps);}catch(e){}
+
+})();
+</script>
+</body>
+</html>
