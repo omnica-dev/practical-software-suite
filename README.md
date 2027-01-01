@@ -1,5 +1,7 @@
 # Practical Software Suite
 
+![Preview](docs/preview.svg)
+
 > Part of **Omnica** by Alonza Searer — *omni: we can build anything.*
 > Department: **OmniMed / OmniFlow** · Status: **Prototype** · Visibility: **public**
 
